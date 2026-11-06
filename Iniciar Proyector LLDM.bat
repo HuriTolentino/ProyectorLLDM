@@ -5,7 +5,29 @@ title Proyector LLDM para OBS
 echo ========================================================
 echo        INICIANDO PROYECTOR LLDM PARA OBS STUDIO
 echo ========================================================
-cd /d "%~dp0"
+
+set "PROJECT_DIR=%~dp0"
+if not exist "%PROJECT_DIR%server.js" (
+  if exist "%USERPROFILE%\Documents\LLDMProyectorOBS\server.js" (
+    set "PROJECT_DIR=%USERPROFILE%\Documents\LLDMProyectorOBS\"
+  ) else if exist "%USERPROFILE%\Documents\ripoff Proyektor\server.js" (
+    set "PROJECT_DIR=%USERPROFILE%\Documents\ripoff Proyektor\"
+  )
+)
+
+if not exist "%PROJECT_DIR%server.js" (
+  echo.
+  echo [ERROR] No se encontro el archivo server.js
+  echo Directorio actual: %~dp0
+  echo.
+  echo Si copiaste este archivo al Escritorio o a la carpeta de Inicio,
+  echo por favor crea un ACCESO DIRECTO en lugar de copiar el archivo .bat suelto.
+  echo.
+  pause
+  exit /b 1
+)
+
+cd /d "%PROJECT_DIR%"
 
 REM En una instalacion, abre la aplicacion empaquetada sin requerir Node.js.
 if exist "%~dp0Proyector LLDM.exe" (
@@ -38,7 +60,11 @@ if %errorlevel% neq 0 (
   echo [COMPONENTES] Instalando o actualizando componentes necesarios automaticamente...
   echo Esto tomara solo unos segundos. Por favor espera...
   echo.
-  call npm ci --omit=dev --ignore-scripts
+  if exist package-lock.json (
+    call npm ci --omit=dev --ignore-scripts
+  ) else (
+    call npm install --omit=dev --ignore-scripts
+  )
   if errorlevel 1 call npm install --omit=dev --ignore-scripts
   if errorlevel 1 (
     echo [ERROR] No se pudieron instalar los componentes. Revisa internet y vuelve a abrir este archivo.
