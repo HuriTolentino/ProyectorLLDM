@@ -45,6 +45,66 @@ function normalizeChoirSection(section) {
   return { ...section, type, label };
 }
 
+function isChoirChorus(section) {
+  return section.type === 'chorus' || /^coro\b/i.test(String(section.label || '').trim());
+}
+
+function isRepeatableChoirChorus(section) {
+  if (!isChoirChorus(section)) return false;
+  const name = String(section.label || '').trim().toLowerCase();
+  return !/^amén coral$|^segunda casilla del coro$/.test(name);
+}
+
+function isChoirNonVerse(section) {
+  if (section.type === 'final' || section.type === 'bridge' || section.type === 'part') return true;
+  const name = String(section.label || '').trim().toLowerCase();
+  return /^(?:intro(?:ducción)?\b|lema$|pregunta inicial$)/.test(name);
+}
+
+function isSameSplitVerse(current, next) {
+  if (!current || !next || current.type !== 'verse' || next.type !== 'verse') return false;
+  const verseKey = label => {
+    const match = /^(?:estrofa\s+)?(\d+)\b/i.exec(String(label || '').trim());
+    return match ? match[1] : null;
+  };
+  const currentKey = verseKey(current.label);
+  const nextKey = verseKey(next.label);
+  return Boolean(currentKey && nextKey && currentKey === nextKey);
+}
+
+function expandChoirSections(sections) {
+  if (!sections || sections.length <= 1) return sections || [];
+  const primaryChorus = sections.find(isRepeatableChoirChorus);
+  if (!primaryChorus) return sections;
+
+  let lastSeenChorus = null;
+  const result = [];
+
+  for (let i = 0; i < sections.length; i++) {
+    const sec = sections[i];
+    if (isChoirChorus(sec)) {
+      if (isRepeatableChoirChorus(sec)) lastSeenChorus = sec;
+      result.push(sec);
+      continue;
+    }
+
+    result.push(sec);
+    if (isChoirNonVerse(sec)) continue;
+
+    const nextSec = sections[i + 1];
+    if (nextSec && isChoirChorus(nextSec)) continue;
+    if (isSameSplitVerse(sec, nextSec)) continue;
+
+    const chorusToInsert = lastSeenChorus || primaryChorus;
+    result.push({
+      type: 'chorus',
+      label: 'Coro',
+      lines: [...chorusToInsert.lines]
+    });
+  }
+  return result;
+}
+
 function choirSections(sections) {
   const result = [];
   let finished = false;
@@ -55,7 +115,7 @@ function choirSections(sections) {
     result.push(section);
     if (section.type === 'final') finished = true;
   }
-  return result;
+  return expandChoirSections(result);
 }
 
-module.exports = { expandSongSections, choirSections, normalizeChoirSection };
+module.exports = { expandSongSections, expandChoirSections, choirSections, normalizeChoirSection };

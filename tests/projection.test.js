@@ -31,18 +31,33 @@ test('himnario y coro conservan sus portadas y metadatos propios', () => {
     assert.notEqual(slides[1].sectionGroup, slides[3].sectionGroup);
   }
   assert.equal(hymn.at(-1).sectionType, 'chorus');
-  assert.equal(choir.at(-1).sectionType, 'verse');
+  assert.equal(choir.at(-1).sectionType, 'chorus');
 });
 
-test('coro conserva su orden, omite respuestas y termina en el final', () => {
+test('coro sigue estructura estrofa-coro, omite respuestas y termina en el final', () => {
   const sections = [...song.sections,
     { type: 'chorus', label: 'Respuestas del coro', lines: ['Respuesta de tenor'] },
     { type: 'verse', label: 'Final', lines: ['Amén'] },
     song.sections[1]
   ];
   const slides = compileChoirSlides({ ...song, sections });
-  assert.deepEqual(slides.map(slide => slide.sectionType), ['title', 'verse', 'chorus', 'verse', 'final']);
+  assert.deepEqual(slides.map(slide => slide.sectionType), ['title', 'verse', 'chorus', 'verse', 'chorus', 'final']);
   assert.equal(slides.at(-1).text, 'Amén');
+
+  const chorusAtEnd = compileChoirSlides({
+    ...song,
+    id: 'coro_end',
+    sections: [
+      { type: 'verse', label: 'Estrofa 1', lines: ['Línea 1'] },
+      { type: 'verse', label: 'Estrofa 2', lines: ['Línea 2'] },
+      { type: 'verse', label: 'Estrofa 3', lines: ['Línea 3'] },
+      { type: 'chorus', label: 'Coro', lines: ['Coro final'] }
+    ]
+  });
+  assert.deepEqual(
+    chorusAtEnd.map(slide => slide.sectionType),
+    ['title', 'verse', 'chorus', 'verse', 'chorus', 'verse', 'chorus']
+  );
 });
 
 test('búsqueda tolera tildes y entrega recuentos aunque el JSON no los incluya', () => {
