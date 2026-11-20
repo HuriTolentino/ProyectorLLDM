@@ -15,13 +15,12 @@ files = {
     'server.js', 'package.json', 'package-lock.json', 'README.md', 'PATCHNOTES.md', 'LICENSE',
     'Iniciar Proyector LLDM.bat', 'iniciar_cabina.bat', 'Activar Inicio Automatico al Prender PC.bat',
     'Iniciar Proyector LLDM.command', 'Iniciar Proyector LLDM.sh',
-    'config/obs.example.json', 'config/releases.json', 'docs/GUIA_DE_USUARIO.pdf',
-    'docs/GUIA_DE_USUARIO.html', 'docs/GUIA_DE_USUARIO_PORTATIL.html', 'docs/GUIA_DE_USUARIO.md',
+    'config/obs.example.json', 'config/releases.json',
     'docs/ACTUALIZACIONES.md', 'docs/CONEXION_LOCAL.md', 'docs/RENDIMIENTO.md', 'docs/SALIDA_16_9.md',
     'lista-oraciones/README.md',
     'data/factory/himnario_lldm.json', 'data/factory/coro_lldm.json',
 }
-for folder in ['src', 'public', 'lista-oraciones/dist', 'docs/capturas', 'docs/animaciones', 'data/factory/biblia']:
+for folder in ['src', 'public', 'lista-oraciones/dist', 'data/factory/biblia']:
     for file in (ROOT / folder).rglob('*'):
         if file.is_file():
             relative = file.relative_to(ROOT).as_posix()

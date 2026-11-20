@@ -25,11 +25,19 @@ data/update-status.json
 # Local tooling and intermediate documentation renders
 .agents/
 .codex/
+.impeccable/critique/
+openscreen-demo-plan.md
+skills-lock.json
 tmp/
 output/
 
-# Archivos locales de producción del tutorial
+# Archivos locales de producción de video y narraciones (solo las guías de usuario van en el repo)
 /.tutorial-work/
+/docs/narraciones/
+/docs/capture-test.png
+/docs/*.mp4
+/docs/*.wav
+/docs/*.mp3
 /docs/.tutorial-proyectorlldm*.ffskill-*.mp4
 /docs/.tutorial-proyectorlldm*.ffskill-lock
 /docs/tutorial-proyectorlldm*.mp4
