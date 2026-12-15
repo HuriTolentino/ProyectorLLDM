@@ -54,7 +54,7 @@ export function synchronizeWorkspace(state) {
     // Cada dispositivo mantiene su propia ventana/selección local de preparación,
     // pero adopta la selección al iniciar en la PC, cuando se proyecta en vivo a TV,
     // o cuando se edita la letra del mismo canto que ya tenía abierto.
-    if ((!initialized && isLocalPc) || isProjectedType || isSameSelectedSong) {
+    if ((!initialized && isLocalPc) || (isProjectedType && !localCurrent) || isSameSelectedSong) {
       applySelection(type, feature, selection);
     }
   }

@@ -54,7 +54,7 @@ function installCatalogRoutes({ app, catalogs, projectionState, broadcastState, 
 
     projectionState.currentSlideIndex = chosenIndex;
 
-    publishProjection({ repeat: req.body.announce === true });
+    publishProjection({ autoBanner: req.body.autoBanner !== false, repeat: req.body.announce === true });
     res.json({ success: true, state: projectionState });
   });
 
@@ -98,6 +98,15 @@ function installCatalogRoutes({ app, catalogs, projectionState, broadcastState, 
     }
   });
 
+  app.post('/api/control/preview-bible', (req, res) => {
+    const { book, chapter, verse, mode, version } = req.body;
+    try {
+      const { fontSize, minFontSize, maxLines } = projectionState.settings.lyrics.hymn;
+      const slides = bible.createBibleSlides({ book, chapter, verse, mode, versionId: version, profile: { fontSize, minFontSize, maxLines } });
+      res.json({ slides });
+    } catch (error) { res.status(400).json({error:error.message}); }
+  });
+
   // Proyectar Cita Bíblica (Modo Solo Cita o Cita + Texto Bíblico)
   app.post('/api/project/bible', (req, res) => {
     const { book, chapter, verse, mode = 'citation', version = 'RVR1960', startIndex = 0, announce = true } = req.body || {};
@@ -128,7 +137,7 @@ function installCatalogRoutes({ app, catalogs, projectionState, broadcastState, 
         : 0;
       projectionState.currentSlideIndex = chosenIndex;
 
-      publishProjection({ repeat: announce !== false });
+      publishProjection({ autoBanner: req.body.autoBanner !== false, repeat: announce !== false });
       res.json({ success: true, state: projectionState });
     } catch (err) {
       return res.status(400).json({ error: err.message || 'Error al proyectar cita bíblica' });
@@ -189,7 +198,7 @@ function installCatalogRoutes({ app, catalogs, projectionState, broadcastState, 
 
       projectionState.currentSlideIndex = chosenIndex;
 
-      publishProjection({ repeat: req.body.announce === true });
+      publishProjection({ autoBanner: req.body.autoBanner !== false, repeat: req.body.announce === true });
       return res.json({ success: true, state: projectionState });
     }
 
@@ -213,7 +222,7 @@ function installCatalogRoutes({ app, catalogs, projectionState, broadcastState, 
       projectionState.currentSlideIndex = 0;
 
 
-      publishProjection({ repeat: req.body.announce === true });
+      publishProjection({ autoBanner: req.body.autoBanner !== false, repeat: req.body.announce === true });
       return res.json({ success: true, state: projectionState });
     }
 

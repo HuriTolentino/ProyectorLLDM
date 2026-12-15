@@ -1,0 +1,70 @@
+/* Tabletas. El monitor permanece en la composición, sin cubrir las letras. */
+@media (min-width:600px) and (max-width:899px) and (min-height:540px),
+       (pointer:coarse) and (min-width:900px) and (max-width:1366px) and (min-height:540px) {
+  html {height:100%;scroll-padding:0}
+  body.operator-ui {display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden}
+  body.operator-ui > header {display:flex;flex-flow:row nowrap;align-items:center;justify-content:space-between;padding:8px 16px}
+  body .brand-title p,body .header-controls kbd,body .monitor-card #btnTogglePip,body.operator-ui > footer {display:none}
+  body .brand-title h1 {font-size:17px}
+  body .brand-official-logo {width:46px;height:40px}
+  body .header-controls {display:flex;width:auto;flex-wrap:nowrap}
+  body .header-controls #findContent {min-width:110px;justify-content:center}
+  body .tabs-bar {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:0 10px;gap:0;position:static}
+  body .tabs-bar .tab-item {justify-content:center;min-height:50px;padding:8px 3px;font-size:13px;line-height:1.2;white-space:normal;word-break:normal;overflow-wrap:normal}
+  body .tabs-bar .tab-label-mobile {display:inline}
+  body .tabs-bar .tab-label-desktop {display:none}
+  body.operator-ui .app-layout {flex:1;display:grid;min-height:0;width:100%;max-width:none;overflow:hidden;align-items:stretch;
+    grid-template-columns:minmax(0,1.6fr) minmax(326px,1fr);grid-template-rows:minmax(0,1fr);
+    gap:12px;padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+  body .app-layout :is(.left-controls-column,.right-monitor-column) {margin:0;order:0;min-width:0;width:100%;position:static;min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px;scrollbar-gutter:auto}
+  body .right-monitor-column .monitor-card {display:block;padding:12px}
+  body .monitor-card .monitor-card-header {margin-bottom:10px;gap:4px;padding-bottom:8px}
+  body .monitor-card .tv-monitor-title {font-size:15px}
+  body .monitor-card .monitor-mobile-body {display:block}
+  body .monitor-card .monitor-quick-actions {display:grid;grid-template-columns:78px minmax(0,1fr) minmax(0,1.25fr);gap:8px;margin-top:12px}
+  body.empty-stage .monitor-card .monitor-quick-actions {display:none}
+  body .monitor-card .monitor-quick-actions :is(#mon-btn-prev,#mon-btn-next,#mon-btn-toggle-idle):not([hidden]) {display:flex;min-height:56px;font-size:15px}
+  body .monitor-card .monitor-quick-actions :is(#mon-btn-prev,#mon-btn-next) svg.icon {width:24px;height:24px}
+  body .monitor-card .monitor-quick-actions #mon-btn-toggle-idle:not([hidden]) {grid-column:1;flex-direction:column;gap:3px;font-size:12px;padding:5px}
+  body .monitor-card .monitor-quick-actions #mon-btn-toggle-idle span {white-space:nowrap;font-size:12px}
+  body .monitor-card .monitor-quick-actions #mon-btn-toggle-idle svg.icon {width:19px;height:19px}
+  body .monitor-card .monitor-quick-actions #mon-btn-prev {grid-column:2}
+  body .monitor-card .monitor-quick-actions:has(#mon-btn-prev[hidden]) #mon-btn-toggle-idle {grid-column:1/3;flex-direction:row;gap:8px;font-size:14px}
+  body .monitor-card .monitor-quick-actions #mon-btn-next {background:var(--gold-lldm);color:#101924}
+  body .monitor-card .monitor-quick-actions #mon-btn-next svg {stroke:currentColor}
+  body .monitor-card #deskState {margin-top:8px}
+  body .monitor-card #deskState #outputSummary {min-height:34px}
+  body .monitor-card-header #projectionOptions .more-trigger,body.operator-ui .more-trigger,
+  body.operator-ui button:not(.tab-item):not(.btn-pip-toggle) {min-height:44px;touch-action:manipulation}
+  body .left-controls-column .control-card {padding:14px}
+  body .left-controls-column :is(.search-input,.hymn-search-input) {font-size:16px;min-height:48px}
+  body :is(#tab-himnario,#tab-coro) {min-height:100%;height:auto}
+  body :is(#tab-himnario,#tab-coro) > .control-card {height:auto;min-height:100%}
+  body :is(#hymnResultsList,#choirResultsList) {flex:none;max-height:none;overflow:visible;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(52px,auto);gap:0 12px}
+  body :is(#hymnSlidesGrid,#choirSlidesGrid) {flex:none;max-height:none;overflow:visible;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  body .slide-card {scroll-margin-block:14px;touch-action:manipulation}
+  body .slide-card-lines {font-size:16px;line-height:1.4}
+  body .desk-dialog {width:min(820px,94vw)}
+  body.slides-only .left-controls-column,body.slides-only .tabs-bar,body.slides-only .header-controls,body.slides-only #mon-btn-toggle-idle,body.slides-only #projectionOptions {display:none!important}
+  body.slides-only .app-layout {display:block}
+  body.slides-only .right-monitor-column {max-width:760px;margin:auto}
+}
+@media (min-width:600px) and (max-width:899px) and (min-height:540px) {
+  body.operator-ui .app-layout {grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px;padding-top:8px}
+  body .app-layout .right-monitor-column {grid-row:1;overflow:visible}
+  body .app-layout .left-controls-column {grid-row:2}
+  body .right-monitor-column .monitor-card {display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,1.04fr);column-gap:14px;align-items:center;padding:10px 12px}
+  body .monitor-card .monitor-card-header {grid-column:2;grid-row:1;margin:0;padding:0;border:none}
+  body .monitor-card .monitor-mobile-body {grid-column:1;grid-row:1/4;max-width:min(100%,39dvh);justify-self:center;width:100%}
+  body .monitor-card #deskState {grid-column:2;grid-row:2;margin-top:2px;line-height:1.35}
+  body .monitor-card .monitor-quick-actions {grid-column:2;grid-row:3;margin-top:4px}
+  body .monitor-card #liveTitle {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  body .monitor-card #deskState #outputSummary {min-height:28px}
+  body .monitor-card .monitor-quick-actions :is(#mon-btn-prev,#mon-btn-next,#mon-btn-toggle-idle):not([hidden]) {min-height:50px}
+  body .tabs-bar .tab-item {font-size:12px}
+  body #hymnResultsList .hymn-item-num {min-width:38px}
+}
+@media (min-width:600px) and (max-width:699px) and (min-height:540px) {
+  body .tabs-bar .tab-item {font-size:11px}
+  body .tabs-bar .tab-item .tab-label-mobile {letter-spacing:-.2px}
+}

@@ -1,4 +1,4 @@
-const mobileQuery = '(max-width: 899px), (pointer: coarse) and (max-width: 1366px)';
+export const mobileQuery = '(max-width: 599px), (max-height: 539px) and (max-width: 899px), (max-height: 539px) and (pointer: coarse) and (max-width: 1366px)';
 
 export function initializeFloatingMonitor() {
   const media = matchMedia(mobileQuery);

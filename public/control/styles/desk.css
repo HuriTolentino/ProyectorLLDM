@@ -1,0 +1,298 @@
+/* Cabina · Biblioteca, preparación y salidas */
+:root {
+  --desk-line: #354961;
+  --desk-muted: #b7c7da;
+  --desk-mint: #88e5c5;
+  --desk-blue: #86bdff;
+  --desk-field: #0e1724;
+}
+body { background:#0b111c; }
+body > header {padding:10px 22px; gap:12px;}
+body .brand-official-logo { width:58px; height:50px; }
+body .brand-title h1 {text-transform:none; font-size:19px; white-space:nowrap;}
+body .brand-title p {text-transform:none;letter-spacing:0;font-size:13px;}
+body .header-controls {gap:8px;}
+body #btn-toggle-idle,body #btnOpenShortcutsMonitor,body #status-badge {display:none}
+body .header-controls button {font-size:13px; min-height:40px; padding:9px 13px;}
+#findContent kbd {font:inherit; font-size:12px;color:#d3e3f6;border:1px solid #526882;padding:1px 4px;border-radius:4px}
+body #openOutputs.warning {color:#f2cd85; border-color:#926e3d; background:#2c251d}
+body #openOutputs:not(.warning) {color:var(--desk-mint)}
+body .control-card,body .monitor-card {border-radius:10px; padding:16px; background:#131e2d;border:1px solid #2a3a50}
+body .monitor-card-header {padding-bottom:10px;margin-bottom:10px}
+body .monitor-icon {display:none}
+body .tv-monitor-title {text-transform:none;font-size:17px;letter-spacing:0}
+body #monitor-status-badge {letter-spacing:0;text-transform:none;font-size:12px!important}
+body #monitor-status-badge.status-active {color:var(--desk-mint);background:#14372f;border-color:#387864}
+body .monitor-quick-actions {margin-top:10px;}
+body .monitor-quick-actions button {font-size:14px; min-height:40px}
+body #preview-frame-container {background:#09101b}
+body.tv-idle #preview-iframe {opacity:.66}
+body .connection-notice {font-size:13px}
+body .app-layout {padding:14px 18px; gap:14px;}
+body .card-title {font-size:17px;margin-bottom:14px;color:#f5f8fc}
+body .hymn-search-input,body .search-input {font-size:15px; border-color:#435871}
+body .hymn-result-item,body .choir-result-item {
+  justify-content:flex-start; text-align:left; font-size:14px; font-weight:500;
+  padding:8px 12px; background:#1a293b; border:1px solid #30435b; min-width:0; border-radius:6px;
+}
+body .hymn-item-num {min-width:44px; color:var(--gold-light);font-size:14px;font-variant-numeric:tabular-nums;}
+body .hymn-item-title,body .choir-item-title {font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body .hymn-result-item:hover,body .choir-result-item:hover {background:#263c54; border-color:#7394b8;}
+body .slide-card-lines {font-size:16px;line-height:1.45}
+body .slide-card[aria-pressed=true]:not(.active-slide){border:2px solid var(--desk-blue); background:#183654}
+body .slide-card[aria-pressed=true]:not(.active-slide)::after{content:"Preparada";display:block;color:#bfddff;font-weight:700;margin-top:8px;font-size:13px}
+body .slide-card.active-slide {border-color:var(--desk-mint); background:#183b37;box-shadow:inset 0 0 0 1px var(--desk-mint)}
+body .song-progress {font-size:14px;padding:10px 12px;margin:6px 0}
+body .hymn-project-actions button {font-size:13px}
+body :is(button,a,input,select,textarea,[tabindex]):focus-visible {outline:3px solid #91c7ff;outline-offset:2px}
+body button:disabled {cursor:default; opacity:.55}
+body .mobile-session-item {flex-wrap:wrap}
+body .mobile-session-item select {font:inherit;font-size:14px;background:var(--desk-field);color:white;padding:8px;max-width:100%}
+#deskState {margin-top:10px; font-size:14px;line-height:1.5}
+#liveTitle {font-weight:700; overflow-wrap:anywhere}
+#outputSummary,.banner-choice {color:var(--desk-muted); font-size:13px}
+#liveTimer,#liveBanner,.desk-actions,.desk-heading,.banner-choice {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#liveTimer,#liveBanner {margin-top:6px;color:var(--desk-mint);font-variant-numeric:tabular-nums}
+#liveTimer time,#liveBanner span {margin-right:auto}
+#deskState button,.desk-dialog button,.desk-dialog .desk-actions a {
+  padding:8px 12px; min-height:36px; font-size:13px; font-weight:600; border:1px solid #485f7b;
+  border-radius:7px; background:#213249; color:#eff5fc;cursor:pointer;line-height:1.35; text-decoration:none;
+}
+#deskState button:hover,.desk-dialog button:hover,.desk-dialog a:hover {background:#304863}
+.banner-choice {padding-top:10px;cursor:pointer}
+.banner-choice input {width:18px;height:18px;accent-color:var(--gold-lldm)}
+.desk-dialog {box-sizing:border-box;width:min(830px,96vw);max-height:92dvh; margin:auto; padding:0 22px 20px;
+  color:#f5f8fc; background:#131e2d; border:1px solid #415775; border-radius:14px;overflow:auto;overscroll-behavior:contain;}
+.desk-dialog::backdrop {background:#030813c9}
+.desk-heading {position:sticky;top:0;z-index:2;justify-content:space-between;padding:16px 0;background:#131e2d;border-bottom:1px solid var(--desk-line);margin-bottom:14px}
+.desk-dialog h2 {font-size:20px;letter-spacing:0;text-transform:none;flex:1}
+.desk-dialog h3 {font-size:15px; color:var(--gold-light); margin:20px 0 4px}
+.desk-dialog p {margin:10px 0; font-size:14px;line-height:1.55;color:#c6d5e7}
+.desk-dialog input,.desk-dialog select {box-sizing:border-box;min-width:0;max-width:100%;background:var(--desk-field);color:white;border:1px solid #556c89;font:inherit;font-size:16px;padding:10px 12px;border-radius:7px}
+#globalQuery {width:100%}
+#orderName,#orders {flex:1 1 145px}
+#orderRows {list-style:none;padding:0;margin:16px 0}
+.order-row {display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--desk-line);padding:10px 0}
+.order-row strong {flex:1 1 180px;overflow-wrap:anywhere;font-size:14px;line-height:1.45}
+#orderRows button:last-child,#addOrder,.order-row button:first-of-type:not(#orderRows button) {color:#152033;background:#e9cb89;border-color:#e9cb89}
+#orderRows button:last-child:hover,#addOrder:hover {background:#f3dcab}
+#deskMessage:not(:empty) {color:var(--desk-mint);position:sticky;bottom:0;background:#142f2d;padding:10px}
+#practiceScreen {display:block;width:100%;aspect-ratio:16/9;border:0;margin-bottom:12px;pointer-events:none;background:#09101b}
+#practicePanel .desk-actions {justify-content:center}
+#returnOrder {margin-top:10px}
+@media(min-width:1150px) and (min-height:600px) and (pointer:fine) {
+  body {display:grid;grid-template-columns:190px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);}
+  body > header {grid-column:1/-1}
+  body > .tabs-bar {display:flex;flex-direction:column;align-items:stretch;border:0;border-right:1px solid #25364c;padding:18px 10px;gap:5px;overflow:auto;}
+  .tabs-bar .tab-item {width:100%;flex:none;justify-content:flex-start;text-align:left;white-space:normal;font-size:14px;line-height:1.45;padding:13px 8px;border:0;border-radius:7px;gap:10px}
+  .tabs-bar .tab-item svg {flex:none}
+  .tabs-bar .tab-item.active {color:#f5d997;background:#26354a;box-shadow:inset 3px 0 #dfbb6a;border-bottom:none}
+  body .app-layout {grid-template-columns:minmax(0,1.65fr) minmax(355px,1fr);padding:14px;gap:12px;}
+  body .hymn-project-actions {gap:6px}
+  body .hymn-project-actions button {padding:8px;font-size:13px}
+}
+@media(min-width:900px) and (max-width:1149px) {
+  body .header-controls button {font-size:12px;padding:7px 9px}
+  body .header-controls kbd,body .brand-title p {display:none}
+  body .tabs-bar .tab-item {font-size:13px;white-space:normal;padding:10px}
+}
+@media(max-width: 599px), (max-height: 539px) and (max-width: 899px), (max-height: 539px) and (pointer: coarse) and (max-width: 1366px) {
+  body > header {display:block;padding:6px 10px}
+  body > header .brand-section, body .header-controls > :not(.desk-button),body #findContent kbd {display:none}
+  body .header-controls {display:grid;grid-template-columns:1fr 1.5fr 1fr;width:100%;gap:6px}
+  body .header-controls button.desk-button {padding:8px 4px;min-width:0;height:auto;min-height:44px;font-size:13px;white-space:normal}
+  body .tabs-bar .tab-item {font-size:12px;padding:8px 3px}
+  body .right-monitor-column .monitor-card {padding:0}
+  body .right-monitor-column .tv-monitor-title {font-size:11px}
+  body .right-monitor-column .monitor-card-header {padding:0 4px 0 8px;margin:0}
+  .desk-dialog {padding:0 12px 12px}
+  .desk-dialog button,#deskState button {min-width:42px;min-height:44px;padding:9px}
+  .desk-heading h2 {font-size:17px}
+  .order-row strong {flex-basis:100%}
+  .order-row {gap:5px}
+  body #toast.toast.show {width:max-content;max-width:90vw;font-size:13px;padding:9px 14px;bottom:calc(156px + env(safe-area-inset-bottom))}
+  body .footer-nav-buttons button[id$="-sec"] {font-size:12px;min-height:44px}
+  body .footer-nav-buttons #footer-btn-background {font-size:13px}
+  .slides-only #footer-btn-background,.slides-only .tabs-bar,.slides-only .left-controls-column,.slides-only #projectionOptions,.slides-only #findContent,.slides-only #openOrder {display:none}
+  .slides-only .right-monitor-column {position:static;width:100%;transform:none}
+  .slides-only .header-controls {display:block}
+  .slides-only #openOutputs {width:100%}
+}
+
+
+body .monitor-quick-actions button.btn-mon-nav {padding:8px 4px;gap:4px;font-size:13px;white-space:nowrap}
+body .monitor-quick-actions button.btn-mon-nav span {white-space:nowrap;overflow-wrap:normal;word-break:normal}
+body .monitor-quick-actions button.btn-mon-nav svg {width:15px}
+body .slide-card.active-slide::after {font-size:12px}
+body.missing-tv .slide-card.active-slide::after {content:"En vista previa"}
+body .hymn-project-actions,body .choir-project-actions {container-type:inline-size}
+@container (max-width:560px) {
+  body :is(.hymn-project-actions,.choir-project-actions) button svg {display:none}
+  body :is(.hymn-project-actions,.choir-project-actions) button {font-size:13px; padding:8px 4px;word-break:normal;overflow-wrap:normal}
+}
+@media(min-width:900px) and (max-width:1040px) {
+  .monitor-quick-actions button.btn-mon-nav:is(#mon-btn-next,#mon-btn-prev) svg {display:none}
+}
+@media(min-width:900px) and (max-height:780px) {
+  body .monitor-card {padding:12px}
+  body .monitor-card-header {margin-bottom:8px;padding-bottom:8px}
+  body #deskState {margin-top:6px}
+  body #deskState button {min-height:32px;padding:6px 10px}
+}
+
+/* Acciones secundarias fuera del recorrido principal */
+body .more-group {display:inline-flex;align-items:center;flex:none}
+body .more-actions {
+  position:fixed;inset:auto;margin:0;padding:6px; width:230px; max-width:calc(100vw - 12px);
+  background:#172539;color:#ecf2fb;border:1px solid #435a75;border-radius:10px;
+  max-height:80dvh;overflow:auto;box-shadow:0 12px 30px #04080e66;
+}
+body .more-actions:not(:popover-open) {display:none!important}
+body .more-actions:popover-open {display:flex;flex-direction:column;gap:2px}
+body .more-group .more-actions button:not([hidden]), body .more-actions .banner-choice {
+  width:100%;flex:none;min-height:42px;margin:0;text-align:left;justify-content:flex-start;padding:10px;
+  color:#eff5fc;background:transparent;border:0;font-size:14px;white-space:normal;line-height:1.35;
+}
+body .more-group .more-actions button:hover {background:#293d56}
+body .more-actions button svg {width:17px;height:17px;flex:none}
+body .more-group button.more-trigger {min-width:76px;width:auto;flex:none;background:#203147;color:#dce7f5;border:1px solid #415979;font-size:14px;padding:9px 12px}
+body .more-group .more-trigger:hover {background:#2a415d}
+body .header-controls #openOutputs {display:none}
+body .header-controls #findContent {background:#101a28;color:#c9d7ea;min-width:164px;justify-content:space-between}
+body .header-controls #openOrder {background:transparent;border-color:transparent}
+body .header-controls #openOrder:hover {background:#213249}
+body #deskState #outputSummary {width:auto;text-align:left;background:none;min-height:26px;border:0;color:#a9c9f0;padding:0;font-weight:500}
+body #deskState #outputSummary:hover {text-decoration:underline}
+body.missing-tv #deskState #outputSummary {color:#efc482}
+body.empty-stage .right-monitor-column .monitor-quick-actions {display:none}
+body.empty-stage #liveTitle {font-weight:500;color:#d4dfed;font-size:14px}
+body.operator-ui :is(.hymn-project-actions,.choir-project-actions) {display:flex;width:100%;align-items:center;gap:8px;flex-wrap:nowrap}
+body.operator-ui :is(.hymn-project-actions,.choir-project-actions) > button.btn-gold {flex:1;min-height:44px;order:0;padding:10px;font-size:15px}
+body :is(#btnShowHymnList,#btnShowChoirList) {background:none;border:0;text-align:left;justify-content:flex-start;padding:4px 0;min-height:32px}
+body :is(#hymnSearchBox,#choirSearchBox):has(input:placeholder-shown) .btn-danger {display:none}
+body #hymnResultsList,body #choirResultsList {column-gap:20px;row-gap:0}
+body.operator-ui :is(.hymn-result-item,.choir-result-item) {
+  background:none;border:0;border-bottom:1px solid #2b3d54;border-radius:0;justify-content:flex-start;padding:10px 8px;box-shadow:none;
+}
+body.operator-ui :is(.hymn-result-item,.choir-result-item):is(:hover,:focus-visible,.selected) {background:#223750}
+body.operator-ui .hymn-item-title,body.operator-ui .choir-item-title {font-weight:500}
+body .order-row > button {background:#213249;color:#eff5fc}
+body #orderRows .order-row > button {color:#152033;background:#e9cb89;border-color:#e9cb89}
+body .desk-dialog .order-row .more-trigger {background:transparent;color:#d5e1ef}
+body .desk-dialog .more-actions button {display:flex}
+@media(max-width: 599px), (max-height: 539px) and (max-width: 899px), (max-height: 539px) and (pointer: coarse) and (max-width: 1366px) {
+  body .header-controls #openOutputs {display:flex}
+  body .header-controls #findContent {min-width:0;justify-content:center}
+  body .header-controls > .more-group {display:none}
+  body .header-controls #openOrder {border:1px solid #435876}
+  body #mobileDesk .more-group {margin:8px 0}
+  body #mobileDesk #outputSummary {pointer-events:none}
+  body .footer-nav-buttons #footer-btn-prev-sec,body .footer-nav-buttons #footer-btn-next-sec {display:none}
+  body .footer-nav-buttons #footer-btn-background {grid-column:1/-1;grid-row:1;min-height:40px}
+  body.empty-stage footer,body.empty-stage .right-monitor-column {display:none}
+  body #hymnResultsList,body #choirResultsList {grid-template-columns:1fr}
+  body .order-row strong {flex-basis:100%}
+  body .right-monitor-column .monitor-card-header {min-height:40px}
+}
+
+body.operator-ui :is(.hymn-selected-header,.choir-selected-header).is-playing {flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px}
+body.operator-ui .is-playing :is(.hymn-project-actions,.choir-project-actions) {width:auto;flex:0 0 84px;container-type:normal;}
+body.operator-ui .is-playing :is(.hymn-selected-info,.choir-selected-info) {flex:1;min-width:0}
+body.operator-ui .is-playing h3 {overflow-wrap:anywhere;line-height:1.4}
+body .more-actions .banner-choice input {flex:none;min-width:18px;width:18px;padding:0}
+body .more-actions .banner-choice {display:flex;flex-wrap:nowrap}
+body .is-playing .more-actions button {order:initial}
+#mobileDesk .settings-launch {margin-left:8px;vertical-align:middle}
+@media(max-width: 599px), (max-height: 539px) and (max-width: 899px), (max-height: 539px) and (pointer: coarse) and (max-width: 1366px) {
+  body .right-monitor-column.pip-minimized {width:min(250px,70vw)}
+  body .right-monitor-column .tv-monitor-title {max-width:48vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+  body .right-monitor-column .monitor-card-header {padding-left:12px}
+  body .right-monitor-column .btn-pip-toggle {min-width:40px;min-height:40px}
+  body .footer-nav-buttons #footer-btn-background {display:flex}
+}
+
+body.operator-ui .theme-card .search-inputs {display:grid; grid-template-columns:minmax(0,1fr) auto}
+body.operator-ui .theme-card #themeInput {grid-column:1/-1}
+body.operator-ui #bibleSearchInputs {display:grid; grid-template-columns:minmax(0,1fr) minmax(85px,.42fr) minmax(110px,.55fr)}
+body.operator-ui #bibleSearchInputs > #generateButton {grid-column:1/3;grid-row:auto}
+body.operator-ui #bibleSearchInputs > .more-group {grid-column:3;grid-row:auto}
+body.operator-ui .search-inputs > .more-group .more-trigger {width:100%;min-height:44px}
+@media(max-width:600px){
+  body.operator-ui #bibleSearchInputs {grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.operator-ui #bibleSearchInputs > .input-wrapper-relative {grid-column:1/-1}
+  body.operator-ui #bibleSearchInputs > #generateButton {grid-column:1}
+  body.operator-ui #bibleSearchInputs > .more-group {grid-column:2}
+}
+
+body .theme-card > div:has(> #themeHistory:empty),
+body .history-card:has(.history-list:empty) { display:none; }
+body .desk-dialog #orderRows .more-actions button {background:transparent;border-color:transparent;color:#eef4fc}
+body .desk-dialog #orderRows .more-actions button:hover {background:#29405a}
+body .desk-dialog .more-actions button:disabled {cursor:default}
+body #deskState #outputSummary:disabled {opacity:1;cursor:default}
+
+body.tv-idle :is(#mon-btn-toggle-idle,#footer-btn-background):enabled {background:#e9cb89;color:#111d2a;border-color:#e9cb89}
+body.operator-ui .slide-card.active-slide.hidden-slide {border-color:#e9cb89;background:#322c22;box-shadow:inset 0 0 0 1px #e9cb89}
+body.operator-ui .slide-card.active-slide.hidden-slide::after {content:"OCULTO";color:#f3d893}
+body.tv-idle .song-progress {background:#30291c;border-color:#8d7444;color:#f3d893}
+
+body.tv-idle .monitor-quick-actions #mon-btn-toggle-idle:enabled {color:#111d2a;background:#e9cb89}
+
+/* La cabina conserva solo los controles del contenido actual. */
+body .monitor-quick-actions {grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:8px}
+body .monitor-quick-actions #mon-btn-toggle-idle {grid-column:2;grid-row:1;min-height:44px;padding:8px;font-size:14px}
+body .monitor-quick-actions #mon-btn-prev {grid-column:1;grid-row:1}
+body .monitor-quick-actions #mon-btn-next {grid-column:3;grid-row:1}
+body .monitor-quick-actions:has(#mon-btn-prev[hidden]) #mon-btn-toggle-idle {grid-column:1/-1}
+body .monitor-quick-actions :is(#mon-btn-prev,#mon-btn-next) {min-height:44px;padding:8px}
+body.operator-ui .monitor-quick-actions :is(#mon-btn-prev,#mon-btn-next) .icon {width:19px;height:19px;display:block}
+body .monitor-quick-actions .btn-mon-nav span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body #deskState {display:flex;align-items:center;flex-wrap:wrap;gap:2px 12px}
+#liveTitle {width:100%}
+body #liveTimer,body #liveBanner {font-size:13px;margin:0;color:var(--desk-muted)}
+body #liveTimer time {color:var(--desk-mint);font-weight:600}
+body .monitor-card-header #projectionOptions .more-trigger {padding:6px 9px;font-size:13px;min-width:0;min-height:34px}
+body .monitor-card-header #projectionOptions button:not(.more-trigger) {display:flex}
+body #projectionOptions #endLive {color:#ffb7ad}
+body #projectionOptions .more-actions button[hidden] {display:none!important}
+@media(max-width: 599px), (max-height: 539px) and (max-width: 899px), (max-height: 539px) and (pointer: coarse) and (max-width: 1366px) {
+  body .footer-nav-buttons {
+    display:grid;grid-template-columns:76px minmax(0,1fr) minmax(0,1.35fr);gap:8px;align-items:center;
+  }
+  body .footer-nav-buttons :is(#footer-btn-prev-slide,#footer-btn-next-slide,#footer-btn-background) {
+    grid-row:1;min-height:54px;height:auto;padding:6px;box-shadow:none;border-radius:10px;gap:4px;
+    font-size:14px;letter-spacing:0;touch-action:manipulation;user-select:none;white-space:nowrap;
+  }
+  body .footer-nav-buttons #footer-btn-background {
+    grid-column:1;flex-direction:column;gap:3px;font-size:11px;line-height:1.15;margin-right:6px;
+  }
+  body .footer-nav-buttons #footer-btn-prev-slide {grid-column:2}
+  body .footer-nav-buttons #footer-btn-next-slide {grid-column:3}
+  body .footer-nav-buttons :is(#footer-btn-prev-slide,#footer-btn-next-slide,#footer-btn-background) .icon {
+    display:block;width:20px;height:20px;flex-shrink:0;
+  }
+  body .footer-nav-buttons #footer-btn-background .icon {width:19px;height:19px}
+  body .footer-nav-buttons:has(#footer-btn-prev-slide[hidden]) {grid-template-columns:1fr 82px}
+  body .footer-nav-buttons:has(#footer-btn-prev-slide[hidden]) #footer-btn-background {grid-column:2;margin:0}
+  body footer:has(#footer-btn-prev-slide[hidden]) {
+    background:none;border:none;box-shadow:none;backdrop-filter:none;pointer-events:none;
+  }
+  body footer:has(#footer-btn-prev-slide[hidden]) #footer-btn-background {pointer-events:auto}
+  body.slides-only .footer-nav-buttons {grid-template-columns:1fr 1fr}
+  body.slides-only .footer-nav-buttons #footer-btn-prev-slide {grid-column:1}
+  body.slides-only .footer-nav-buttons #footer-btn-next-slide {grid-column:2}
+}
+@media(max-width:360px) {
+  body .tabs-bar .tab-item svg {display:none}
+  body .tabs-bar .tab-item {font-size:11px;white-space:nowrap}
+  body .footer-nav-buttons {gap:6px;grid-template-columns:70px 1fr 1.35fr}
+  body .footer-nav-buttons :is(#footer-btn-prev-slide,#footer-btn-next-slide) {font-size:12px;flex-direction:column;gap:2px}
+  body .footer-nav-buttons #footer-btn-next-slide svg {order:-1}
+}
+
+body .monitor-card-header #monitor-status-badge {white-space:nowrap}
+body #mobileDesk > button {margin:8px 0 0 6px}
+@media(max-width: 599px), (max-height: 539px) and (max-width: 899px), (max-height: 539px) and (pointer: coarse) and (max-width: 1366px){
+  body .header-controls {grid-template-columns:1fr 1fr}
+  .slides-only #mobileDesk > button {display:none}
+}

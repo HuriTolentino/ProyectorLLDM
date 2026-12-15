@@ -8,7 +8,7 @@ import { updateCarteleriaUi } from './carteleria.js';
 import { clearBibleTextSearch, suggestionsDiv, syncBibleSlides, updateInputPlaceholders } from './bible.js';
 
 let globalState = null;
-let previousPhase = null;
+
 let lastClearedAt = null;
 
 const statusBadge = document.getElementById("status-badge");
@@ -36,28 +36,42 @@ function clearSearchDraftsOnIdle() {
 }
 
 function updateUiState(state) {
-  const returnedToIdle = previousPhase === 'active' && state.phase === 'idle';
   const currentClearedAt = state.workspace?.clearedAt ?? 0;
   const clearedByEscape = lastClearedAt !== null && currentClearedAt > lastClearedAt;
-  previousPhase = state.phase;
   lastClearedAt = currentClearedAt;
   globalState = state;
   updateLiveMonitor(state);
+  window.dispatchEvent(new CustomEvent('cabina-state', {detail: state}));
   updateCarteleriaUi(state);
   syncBibleSlides(state);
-  if (returnedToIdle || clearedByEscape) clearSearchDraftsOnIdle();
+  if (clearedByEscape) clearSearchDraftsOnIdle();
   const active = state.phase === 'active';
   statusBadge.className = `status-badge status-${active ? 'active' : 'idle'}`;
   statusText.textContent = active ? 'EN PROYECCIÓN' : 'REPOSO';
   monitorStatusBadge.className = statusBadge.className;
-  monitorStatusText.textContent = active ? 'EN VIVO' : 'REPOSO';
+  monitorStatusText.textContent = active ? 'Activa' : state.hiddenByOperator ? 'Oculto' : 'Fondo';
 
   const grids = { hymn: 'hymnSlidesGrid', choir: 'choirSlidesGrid', presentation: 'presentationSlidesGrid', bible: 'bibleSlidesGrid' };
   for (const [type, id] of Object.entries(grids)) {
-    const matches = state.phase === 'active' && state.contentType === type && (type === 'bible' || isSameItem(getSelection(type), state.activeItem));
+    const matches = (active || (state.hiddenByOperator && ['hymn','choir'].includes(type))) && state.contentType === type && (type === 'bible' || isSameItem(getSelection(type), state.activeItem));
+    if (type === 'hymn' || type === 'choir') {
+      const header = document.getElementById(type + 'SelectedHeader');
+      header.classList.toggle('is-playing',matches);
+      const primary = header.querySelector('button.btn-gold');
+      const menu = header.querySelector('.more-actions');
+      if (menu && matches && !menu.contains(primary)) {
+        menu.prepend(primary);
+        primary.querySelector('span').textContent = 'Reiniciar letra';
+      } else if (menu && !matches && menu.contains(primary)) {
+        menu.parentElement.before(primary);
+        primary.querySelector('span').textContent = 'Proyectar letra';
+      }
+    }
     document.getElementById(id)?.querySelectorAll('.slide-card').forEach((card, index) => {
       const current = matches && state.currentSlideIndex === index;
       card.classList.toggle('active-slide', current);
+      card.classList.toggle('hidden-slide', current && state.hiddenByOperator);
+      if (matches) card.removeAttribute('aria-pressed');
       if (current) card.setAttribute('aria-current', 'step');
       else card.removeAttribute('aria-current');
     });

@@ -55,7 +55,17 @@ export async function loadSessions() {
         await loadSessions();
       }));
 
-      row.append(info, button);
+      const permission = document.createElement('select');
+      permission.setAttribute('aria-label', 'Permisos de ' + device.label);
+      permission.append(new Option('Control completo', 'full'), new Option('Solo avanzar y volver', 'slides'));
+      permission.value = device.limited ? 'slides' : 'full';
+      permission.onchange = () => run(async () => {
+        await request('/api/mobile/sessions/' + encodeURIComponent(device.id), {
+          method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({limited:permission.value === 'slides'})
+        });
+        await loadSessions();
+      });
+      row.append(info, permission, button);
       sessions.append(row);
     }
     if (!devices.length) {

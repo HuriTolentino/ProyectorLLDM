@@ -1,3 +1,4 @@
+import { isSameItem } from './html.js';
 import { setSelection } from './selection.js';
 import { showToast } from './shell.js';
 import { globalState, updateUiState } from './live-state.js';
@@ -156,7 +157,7 @@ async function deletePresentation(id, title) {
   }
 }
 
-async function selectPresentation(pres, startIndex = 0) {
+export async function selectPresentation(pres, startIndex = 0) {
   await request('/api/control/selection', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'presentation', id: pres.id }) });
   setSelectedPresentation(pres);
   if (selectedPresentationTitle) {
@@ -188,6 +189,7 @@ async function projectPresentation(startIndex = 0) {
 function renderPresentationSlides(slides) {
   if (!presentationSlidesGrid) return;
   presentationSlidesGrid.innerHTML = "";
+  btnProjectPresFirst.querySelector("span").textContent = "Proyectar primera";
   if (!slides || slides.length === 0) return;
 
   const frag = document.createDocumentFragment();
@@ -208,7 +210,19 @@ function renderPresentationSlides(slides) {
       </div>
     `;
 
+    card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.onkeydown = e => {
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) card.click(); }
+    };
     card.addEventListener("click", () => {
+      if (globalState?.phase !== 'active' || globalState.contentType !== 'presentation' || !isSameItem(selectedPresentation, globalState.activeItem)) {
+        presentationSlidesGrid.querySelector('[aria-pressed=true]')?.removeAttribute('aria-pressed');
+        card.setAttribute('aria-pressed', 'true');
+        btnProjectPresFirst.querySelector('span').textContent = 'Proyectar diapositiva ' + (idx + 1);
+        btnProjectPresFirst.focus({preventScroll:true});
+        return;
+      }
       projectPresentation(idx);
       showToast(`Diapositiva #${idx + 1}`);
     });
@@ -226,8 +240,7 @@ if (btnDeselectPresentation) {
 if (btnProjectPresFirst) {
   btnProjectPresFirst.addEventListener("click", () => {
     if (selectedPresentation) {
-      projectPresentation(0);
-      showToast(`Primera Diapositiva: ${selectedPresentation.title}`);
+      projectPresentation(Number(presentationSlidesGrid.querySelector('[aria-pressed=true]')?.dataset.index || 0));
     }
   });
 }

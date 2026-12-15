@@ -54,6 +54,11 @@ export async function openLyricsEditor(catalog, song) {
 export function openNewLyricsEditor(catalog) {
   prepareLyricsEditor(catalog, { isNew: true, title: '', sections: [{ type: 'verse', label: 'Estrofa 1', lines: [] }] }, false);
 }
+let initialLyrics;
+function lyricsSnapshot() {
+  return JSON.stringify([lyricsEditorTitleInput.value, document.getElementById('lyricsEditorNumber').value, editingSections,
+    [...lyricsEditorModal.querySelectorAll('textarea, .section-label-input, .section-type-select')].filter(el => el.getClientRects().length).map(el => el.value)]);
+}
 function prepareLyricsEditor(catalog, song, customized) {
   currentEditingCatalog = catalog; currentEditingSong = song;
   editingSections = structuredClone(song.sections || []);
@@ -68,9 +73,12 @@ function prepareLyricsEditor(catalog, song, customized) {
   chkUpdateActiveProj.checked = false; chkUpdateActiveProj.disabled = !!song.isNew;
   editingViewMode = 'blocks'; setEditorViewMode('blocks'); renderEditorSections();
   openSurface(lyricsEditorModal, () => { lyricsEditorModal.style.display = 'flex'; });
+  initialLyrics = lyricsSnapshot();
 }
 
-function closeLyricsEditor() {
+function closeLyricsEditor(saved = false) {
+  if (saved !== true && initialLyrics && lyricsSnapshot() !== initialLyrics && !confirm('¿Descartar los cambios sin guardar en la letra?')) return;
+  initialLyrics = null;
   if (lyricsEditorModal) closeSurface(lyricsEditorModal, () => { lyricsEditorModal.style.display = 'none'; });
   currentEditingCatalog = null;
   currentEditingSong = null;
@@ -409,7 +417,7 @@ async function saveLyricsToDisk() {
 
     window.dispatchEvent(new Event('song-catalog-changed'));
     showToast("Canto guardado");
-    closeLyricsEditor();
+    closeLyricsEditor(true);
   } catch (err) {
     console.error("Error guardando letra:", err);
     showToast("Error al guardar: " + err.message, "error");
@@ -462,7 +470,7 @@ async function restoreFactoryLyrics() {
     }
 
     showToast("Letra restaurada a version original de fabrica");
-    closeLyricsEditor();
+    closeLyricsEditor(true);
   } catch (err) {
     console.error("Error restaurando letra de fábrica:", err);
     showToast("Error al restaurar: " + err.message, "error");

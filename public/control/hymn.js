@@ -1,3 +1,4 @@
+import { prepareSlide, preparedIndex } from './song-cards.js';
 import { decorateSongCard } from './song-cards.js';
 import { setSelection } from './selection.js';
 import { broadcastToOverlay } from './transmission.js';
@@ -60,8 +61,9 @@ async function searchHymns(q) {
     if (mySeq !== hymnSearchSeq) return;
     currentHymnList = hymns;
     renderHymnResults(hymns);
+    return currentHymnList;
   } catch (e) {
-    if (mySeq === hymnSearchSeq) console.error("Error buscando himnos:", e);
+    if (mySeq === hymnSearchSeq) showToast('No se pudo buscar. Comprueba la conexión e intenta de nuevo.');
   }
 }
 
@@ -75,7 +77,8 @@ function renderHymnResults(hymns) {
   const frag = document.createDocumentFragment();
   for (let i = 0; i < hymns.length; i++) {
     const h = hymns[i];
-    const div = document.createElement("div");
+    const div = document.createElement("button");
+    div.type = "button";
     div.className = "hymn-result-item" + (selectedHymn && String(selectedHymn.number) === String(h.number) ? " selected" : "");
     div.dataset.hymnNumber = String(h.number || h.id || '');
     div.innerHTML = `
@@ -90,15 +93,17 @@ function renderHymnResults(hymns) {
   hymnResultsList.appendChild(frag);
 }
 
-async function selectHymn(hymn) {
+let selectionRequest = 0;
+export async function selectHymn(hymn) {
+  const token = ++selectionRequest;
+  const detail = await (await request(`/api/himnos/${hymn.number || hymn.id}`)).json();
+  if (token !== selectionRequest) return;
   setSelectedHymn(hymn);
   selectedHymnTitle.textContent = hymn.number ? `HIMNO ${hymn.number} - ${hymn.title.toUpperCase()}` : hymn.title.toUpperCase();
   hymnSelectedHeader.style.display = "flex";
   document.activeElement.blur();
   setHymnListCollapsed(true);
 
-  const detail = await (await request(`/api/himnos/${hymn.number || hymn.id}`)).json();
-  if (String(selectedHymn?.number || selectedHymn?.id) !== String(hymn.number || hymn.id)) return;
   renderHymnSlides(detail.slides);
   try {
     await request('/api/control/selection', {
@@ -138,6 +143,12 @@ function renderHymnSlides(slides) {
     }
 
     card.addEventListener("click", async () => {
+      const preparation = prepareSlide(hymnSlidesGrid, card, globalState, "hymn", selectedHymn, idx);
+      if (preparation === 'hidden') return;
+      if (preparation) {
+        showToast(idx ? "Preparada la diapositiva " + (idx + 1) + ". Pulsa Proyectar letra." : "Portada preparada. Pulsa Proyectar portada.");
+        return;
+      }
       await request('/api/project/hymn', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -179,7 +190,7 @@ document.getElementById("btnProjectHymnWithLyrics").addEventListener("click", as
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       hymnId: selectedHymn.number || selectedHymn.id,
-      startIndex: 1,
+      startIndex: preparedIndex(hymnSlidesGrid),
       announce: true
     })
   });
@@ -203,32 +214,23 @@ document.getElementById("btnProjectHymnOverlay").addEventListener("click", () =>
 hymnSearchInput.addEventListener("input", (e) => {
   setHymnListCollapsedOnMobile(false);
   clearTimeout(hymnSearchDebounceTimer);
-  const val = e.target.value.trim();
+  hymnSearchSeq++;
+    const val = e.target.value.trim();
   hymnSearchDebounceTimer = setTimeout(() => {
     searchHymns(val);
   }, 150);
 });
 
-hymnSearchInput.addEventListener("keypress", (e) => {
-  if (e.key === "Enter") {
-    e.preventDefault();
+hymnSearchInput.addEventListener("keydown", async event => {
+    if (event.key !== "Enter" || event.isComposing || event.repeat) return;
+    event.preventDefault();
     clearTimeout(hymnSearchDebounceTimer);
-    const q = hymnSearchInput.value.trim();
-    if (currentHymnList.length > 0) {
-      const exactMatch = currentHymnList.find(h => String(h.number) === q) || currentHymnList[0];
-      if (exactMatch) {
-        selectHymn(exactMatch);
-        return;
-      }
-    }
-    searchHymns(q).then(() => {
-      if (currentHymnList.length > 0) {
-        const exactMatch = currentHymnList.find(h => String(h.number) === q) || currentHymnList[0];
-        if (exactMatch) selectHymn(exactMatch);
-      }
-    });
-  }
-});
+    const q = event.target.value.trim();
+    const results = await searchHymns(q);
+    if (!results?.length || event.target.value.trim() !== q) return;
+    const item = results.find(row => String(row.number) === q) || results.find(row => row.title?.toLowerCase() === q.toLowerCase()) || results[0];
+    await selectHymn(item);
+  });
 
 function resetHymnSearch({ uncollapse = true } = {}) {
   clearTimeout(hymnSearchDebounceTimer);
@@ -248,6 +250,7 @@ document.getElementById("clearHymnSearchBtn").addEventListener("click", () => {
 });
 
 function setSelectedHymn(value) {
+  if (!value) selectionRequest++;
   selectedHymn = value;
   setSelection('hymn', value);
   if (hymnResultsList) {

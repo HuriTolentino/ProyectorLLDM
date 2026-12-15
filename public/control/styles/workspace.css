@@ -268,7 +268,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 /* Floating output & bottom remote control for phones and touch tablets. Desktop keeps its full monitor. */
 #footer-btn-background { display: none; }
-@media (max-width: 899px), (pointer: coarse) and (max-width: 1366px) {
+@media (max-width: 599px), (max-height: 539px) and (max-width: 899px), (max-height: 539px) and (pointer: coarse) and (max-width: 1366px) {
   html { height: auto; scroll-padding-top: 100px; scroll-padding-bottom: calc(156px + env(safe-area-inset-bottom)); }
   body { height: auto; min-height: 100vh; min-height: 100dvh; overflow-x: hidden; overflow-y: auto; }
   body > header { display: none; }

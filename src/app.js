@@ -145,6 +145,7 @@ function createApplication(options = {}) {
   // 4. WEBSOCKET BROADCAST
   let workspace, listsService;
   const stateStream = createStateStream({ wss, getState: () => projectionState });
+  const history = require('./projection/history').createHistory(projectionState);
   const projectionTimeout = createProjectionTimeout({ state: projectionState, onExpire: () => {
     projectionState.phase = 'idle';
     projectionState.isLooping = false;
@@ -155,14 +156,16 @@ function createApplication(options = {}) {
     onPublish: repeat => projectionTimeout.observe(repeat)
   });
   function broadcastState() {
+    if (projectionState.phase === 'active' || !projectionState.slides.length) projectionState.hiddenByOperator = false;
+    history.observe();
     workspace?.adoptProjection();
     projectionState.revision++;
     updateDisplayPayload();
     session.save();
     listsService?.syncPlayback();
+    projectionTimeout.observe();
     stateStream.broadcast();
     projectionPublisher.observe();
-    projectionTimeout.observe();
   }
 
   function broadcastOverlay(payload, updateObs = true) {
@@ -224,19 +227,31 @@ function createApplication(options = {}) {
     ws.on('pong', () => { ws.isAlive = true; });
     ws.on('error', () => ws.terminate());
     ws.outputOnly = isOutput(req);
+    if (ws.outputOnly) ws.outputKind = new URL(req.url, 'http://localhost').searchParams.get('output');
+    ws.isRemoteControl = !ws.outputOnly && mobile.isDevice(req);
     ws.canControl = () => mobile.authorized(req);
     // Enviar estado actual de inmediato al conectar
     updateDisplayPayload();
     stateStream.initial(ws);
 
     ws.on('message', (message) => {
+      if (ws.outputOnly && ws.outputKind && message.length < 120) {
+        try {
+          const ack = JSON.parse(message);
+          if (ack.type === 'RENDERED' && Number.isSafeInteger(ack.revision)) {
+            ws.renderedRevision = ack.revision;
+            return;
+          }
+        } catch { return; }
+      }
       if (hosted && ws.outputOnly) { ws.close(1008, 'Vista de solo lectura'); return; }
       if (!ws.canControl()) { ws.close(1008, 'Dispositivo sin acceso a la cabina'); return; }
       if (Date.now() - windowStart > 1000) { windowStart = Date.now(); count = 0; }
       if (++count > 40) { ws.close(1008, 'Demasiadas acciones'); return; }
       try {
         const data = JSON.parse(message);
-        handleWsAction(data);
+        if (mobile.allowed(req, data.action)) handleWsAction(data);
+        else ws.send(JSON.stringify({type:'ACTION_DENIED'}));
       } catch (e) {
         console.error('Error procesando mensaje WS:', e);
       }
@@ -252,8 +267,25 @@ function createApplication(options = {}) {
   }, 30000);
   heartbeat.unref();
 
-  const handleWsAction = createActionHandler({ projectionState, wss, broadcastState, broadcastOverlay, hideOverlay });
+  const applyAction = createActionHandler({ projectionState, wss, broadcastState, broadcastOverlay, hideOverlay });
 
+  function handleWsAction(data) {
+    if (data?.action === 'UNDO') {
+      if (!history.restore()) return false;
+      projectionTimeout.observe(true);
+    } else if (['HOLD_TIMER','EXTEND_TIMER'].includes(data?.action)) {
+      projectionTimeout.adjust(data.action === 'HOLD_TIMER');
+    } else return applyAction(data);
+    broadcastState();
+    return true;
+  }
+  app.get('/api/control/outputs', (req, res) => {
+    const clients = [...wss.clients].filter(ws => ws.readyState === WebSocket.OPEN);
+    const outputs = kind => clients.filter(ws => ws.outputKind === kind).map(ws => ws.renderedRevision ?? -1);
+    res.set('Cache-Control','no-store').json({ tv: outputs('tv'), overlay: outputs('overlay'),
+      revision: projectionState.revision, now: Date.now(), limited: !mobile.allowed(req, 'SET_IDLE'),
+      mobile: clients.filter(ws => ws.isRemoteControl).length });
+  });
   workspace = createWorkspace({ app, state: projectionState, catalogs, presentationService, broadcastState, dataDir: DATA_DIR, songCompiler });
   if (['hymn', 'choir'].includes(projectionState.contentType) && projectionState.activeItem) songCompiler.refresh(projectionState)();
 

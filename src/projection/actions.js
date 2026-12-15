@@ -12,11 +12,11 @@ function createActionHandler({ projectionState, wss, broadcastState, broadcastOv
       case 'NEXT_SLIDE':
         if (projectionState.currentSlideIndex < projectionState.slides.length - 1) {
           projectionState.currentSlideIndex++;
-          projectionState.phase = 'active';
+          if (!projectionState.hiddenByOperator) projectionState.phase = 'active';
           broadcastState();
         } else if (projectionState.isLooping) {
           projectionState.currentSlideIndex = 0;
-          projectionState.phase = 'active';
+          if (!projectionState.hiddenByOperator) projectionState.phase = 'active';
           broadcastState();
         }
         break;
@@ -24,11 +24,11 @@ function createActionHandler({ projectionState, wss, broadcastState, broadcastOv
       case 'PREV_SLIDE':
         if (projectionState.currentSlideIndex > 0) {
           projectionState.currentSlideIndex--;
-          projectionState.phase = 'active';
+          if (!projectionState.hiddenByOperator) projectionState.phase = 'active';
           broadcastState();
         } else if (projectionState.isLooping) {
           projectionState.currentSlideIndex = projectionState.slides.length - 1;
-          projectionState.phase = 'active';
+          if (!projectionState.hiddenByOperator) projectionState.phase = 'active';
           broadcastState();
         }
         break;
@@ -47,7 +47,7 @@ function createActionHandler({ projectionState, wss, broadcastState, broadcastOv
         }
         if (nextIdx !== -1) {
           projectionState.currentSlideIndex = nextIdx;
-          projectionState.phase = 'active';
+          if (!projectionState.hiddenByOperator) projectionState.phase = 'active';
           broadcastState();
         }
         break;
@@ -70,17 +70,21 @@ function createActionHandler({ projectionState, wss, broadcastState, broadcastOv
         }
         if (prevIdx !== -1) {
           projectionState.currentSlideIndex = prevIdx;
-          projectionState.phase = 'active';
+          if (!projectionState.hiddenByOperator) projectionState.phase = 'active';
           broadcastState();
         }
         break;
       }
 
+      case 'SELECT_HIDDEN':
+        if (!projectionState.hiddenByOperator || projectionState.revision !== data.revision) return false;
+        // A hidden selection uses the current slide deck without republishing it.
+        // falls through
       case 'GO_TO_SLIDE':
       case 'GOTO_SLIDE':
         if (Number.isInteger(data.index) && data.index >= 0 && data.index < projectionState.slides.length) {
           projectionState.currentSlideIndex = data.index;
-          projectionState.phase = 'active';
+          if (!projectionState.hiddenByOperator) projectionState.phase = 'active';
           broadcastState();
         }
         break;
@@ -104,20 +108,21 @@ function createActionHandler({ projectionState, wss, broadcastState, broadcastOv
         }
         if (chorusIdx !== -1) {
           projectionState.currentSlideIndex = chorusIdx;
-          projectionState.phase = 'active';
+          if (!projectionState.hiddenByOperator) projectionState.phase = 'active';
           broadcastState();
         }
         break;
       }
 
       case 'SET_IDLE':
+        projectionState.hiddenByOperator = projectionState.slides.length > 0;
         projectionState.phase = 'idle';
         projectionState.isLooping = false;
-        clearSearchDrafts(projectionState.workspace);
-        if (projectionState.workspace) {
-          projectionState.workspace.selections = { hymn: null, choir: null, presentation: null };
-          projectionState.workspace.clearedAt = (projectionState.workspace.clearedAt || 0) + 1;
-        }
+        broadcastState();
+        break;
+
+      case 'END_LIVE':
+        Object.assign(projectionState, { phase:'idle', contentType:null, activeItem:null, slides:[], currentSlideIndex:0, isLooping:false });
         broadcastState();
         break;
 
@@ -147,6 +152,7 @@ function createActionHandler({ projectionState, wss, broadcastState, broadcastOv
 
       case 'SET_ACTIVE':
         if (projectionState.slides.length > 0) {
+          projectionState.hiddenByOperator = false;
           projectionState.phase = 'active';
           broadcastState();
         }

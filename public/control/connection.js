@@ -2,6 +2,7 @@ let socket;
 let reconnectTimer;
 let connectionHandler = () => {};
 
+/** @param {import('../../src/projection/contracts').ControlAction} action */
 export function sendWsAction(action, extra = {}) {
   if (socket?.readyState !== WebSocket.OPEN) {
     throw new Error('Sin conexión con el servidor. Espera a que se reconecte.');
@@ -17,6 +18,7 @@ export function connectProjection({ onState, onConnection }) {
   socket.onmessage = event => {
     try {
       const message = JSON.parse(event.data);
+      if (message.type === 'ACTION_DENIED') window.dispatchEvent(new Event('control-denied'));
       if (message.type === 'STATE_UPDATE' && message.state) {
         onState(message.state);
         connectionHandler(true);

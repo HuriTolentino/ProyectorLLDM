@@ -7,7 +7,7 @@ const controls = [
   { id: 'previousSlide', label: 'Diapositiva anterior', keys: ['ArrowLeft'] },
   { id: 'nextSection', label: 'Siguiente estrofa o sección', keys: ['ArrowDown'] },
   { id: 'previousSection', label: 'Estrofa o sección anterior', keys: ['ArrowUp'] },
-  { id: 'toggleIdle', label: 'Mostrar fondo / reanudar', keys: ['KeyB'] },
+  { id: 'toggleIdle', label: 'Ocultar / reanudar', keys: ['KeyB'] },
   { id: 'hideOverlay', label: 'Ocultar banner de OBS', keys: ['KeyO'] },
   { id: 'help', label: 'Guía de controles', keys: ['F1'] }
 ];

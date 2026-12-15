@@ -26,6 +26,7 @@ function installListsRoutes({ app, dataDir, projectionState: state, broadcastSta
     broadcastMessage({ type: 'LISTS_UPDATE', ...snapshot });
     refreshSlides();
   } });
+  app.get('/api/control/preview-lists', (req, res) => res.json({ slides: buildSlideObjects(lists.getState().document.currentWeek) }));
   app.get('/api/lists', (req, res) => res.json(lists.getState()));
   app.get('/api/lists/week/export', (req, res) => {
     const { currentWeek, weeks } = lists.getState().document;

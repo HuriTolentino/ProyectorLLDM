@@ -29,12 +29,12 @@ function createProjectionPublisher({ getState, broadcastState, broadcastOverlay,
   let lastKey;
   function observe() { lastKey = JSON.stringify(projectionBanner(getState())); }
   observe();
-  function publish({ repeat = false } = {}) {
+  function publish({ repeat = false, autoBanner = true } = {}) {
     const banner = projectionBanner(getState());
     const changed = JSON.stringify(banner) !== lastKey;
-    broadcastState();
     onPublish(repeat);
-    if (banner && (changed || repeat)) broadcastOverlay(banner);
+    broadcastState();
+    if (autoBanner && banner && (changed || repeat)) broadcastOverlay(banner);
   }
   return { observe, publish };
 }

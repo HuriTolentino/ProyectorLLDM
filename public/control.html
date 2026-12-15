@@ -14,6 +14,8 @@
   <link rel="stylesheet" href="/styles/interactions.css">
   <link rel="stylesheet" href="/styles/operator-controls.css?v=4">
   <link rel="stylesheet" href="/control/styles/song-settings.css">
+  <link rel="stylesheet" href="/control/styles/desk.css">
+  <link rel="stylesheet" href="/control/styles/tablet.css">
 </head>
 <body class="operator-ui">
 
@@ -23,12 +25,15 @@
       <!-- LOGO OFICIAL LLDM VECTORIAL -->
       <img src="/logo_lldm_oficial.svg" alt="La Luz Del Mundo" class="brand-official-logo" title="Iglesia La Luz Del Mundo">
       <div class="brand-title">
-        <h1>Cabina de Proyección LLDM</h1>
-        <p>Control del templo · TV y transmisión</p>
+        <h1>Proyector LLDM</h1>
+        <p>Cabina de proyección</p>
       </div>
     </div>
 
     <div class="header-controls">
+      <button class="desk-button" id="findContent" title="Buscar en toda la cabina (Ctrl+K)">Buscar <kbd>Ctrl K</kbd></button>
+      <button class="desk-button" id="openOrder">Programa</button>
+      <button class="desk-button" id="openOutputs" title="Comprobar salidas y conexiones">Salidas</button>
       <!-- ESTADO DE LA PANTALLA (REPOSO / EN PROYECCIÓN) -->
       <div id="status-badge" class="status-badge status-idle">
         <span class="status-dot"></span>
@@ -43,13 +48,13 @@
       </button>
 
       <!-- BOTÓN ALTERNAR REPOSO / PROYECCIÓN -->
-      <button id="btn-toggle-idle" class="btn-stage-toggle" title="Alternar entre Reposo y Proyección (Esc / F1)">
+      <button id="btn-toggle-idle" class="btn-stage-toggle" title="Ocultar o reanudar la proyección">
         <svg class="icon" viewBox="0 0 24 24">
           <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
           <line x1="8" y1="21" x2="16" y2="21"/>
           <line x1="12" y1="17" x2="12" y2="21"/>
         </svg>
-        <span>Mostrar fondo de reposo</span>
+        <span>Ocultar</span>
       </button>
 
       <!-- BOTÓN ATAJOS DE TECLADO (F1) -->
@@ -98,8 +103,8 @@
         <line x1="3" y1="9" x2="21" y2="9"/>
         <line x1="9" y1="21" x2="9" y2="9"/>
       </svg>
-      <span class="tab-label-desktop">Lista de oraciones</span>
-      <span class="tab-label-mobile">Lista de oraciones</span>
+      <span class="tab-label-desktop">Listas</span>
+      <span class="tab-label-mobile">Listas</span>
     </button>
 
     <button type="button" role="tab" aria-selected="false" aria-controls="tab-presentacion" class="tab-item" data-tab="tab-presentacion">
@@ -141,7 +146,7 @@
           </h2>
 
           <div class="hymn-search-box" id="hymnSearchBox">
-            <input type="text" id="hymnSearchInput" class="hymn-search-input" placeholder="Número de himno (ej: 15) o título..." autocomplete="off">
+            <input type="text" id="hymnSearchInput" class="hymn-search-input" placeholder="Buscar por número o título" autocomplete="off">
             <button id="clearHymnSearchBtn" class="btn-danger" style="width: 48px; flex: none;" title="Limpiar búsqueda de himnos">
               <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
@@ -150,7 +155,7 @@
           <!-- BOTÓN EN MÓVIL PARA VOLVER A VER LA LISTA DE HIMNOS CUANDO SE OCULTA AL SELECCIONAR UNO -->
           <button id="btnShowHymnList" class="btn-show-hymn-list" type="button" style="display: none;">
             <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <span>Mostrar Lista de Himnos / Cambiar Canto</span>
+            <span>Cambiar himno</span>
           </button>
 
           <!-- LISTA RÁPIDA DE RESULTADOS -->
@@ -164,15 +169,15 @@
             <div class="hymn-project-actions">
               <button id="btnProjectHymnTitleOnly" class="btn-gold-outline" title="Proyectar solo el número y título en pantalla completa">
                 <svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                <span>Enviar portada a TV</span>
+                <span>Proyectar portada</span>
               </button>
               <button id="btnProjectHymnWithLyrics" class="btn-gold" title="Entrar directo a proyectar la letra en pantalla completa">
                 <svg class="icon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                <span>Enviar letra a TV</span>
+                <span>Proyectar letra</span>
               </button>
               <button id="btnProjectHymnOverlay" class="btn-overlay-obs" title="Proyectar banner animado del canto en Transmisión OBS">
                 <svg class="icon" viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
-                <span>Banner en OBS</span>
+                <span>Mostrar en OBS</span>
               </button>
               <button id="btnOpenHymnLyricsEditor" class="btn-action-edit" title="Abrir editor de letra completa de este himno (modo emergencia seguro sin proyectar en pantallas)">
                 <svg class="icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
@@ -207,12 +212,12 @@
             
             <button id="generateThemeButton" class="btn-gold" title="Proyectar tema en pantalla completa">
               <svg class="icon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              <span>Enviar tema a TV</span>
+              <span>Proyectar tema</span>
             </button>
 
             <button id="broadcastThemeOverlayButton" class="btn-overlay-obs" title="Proyectar banner animado del tema en Transmisión OBS">
               <svg class="icon" viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
-              <span>Banner en OBS</span>
+              <span>Mostrar en OBS</span>
             </button>
 
             <button id="clearThemeButton" class="btn-danger" title="Limpiar campo de tema">
@@ -270,12 +275,12 @@
             <!-- BOTONES DE ACCIÓN DE CITA BÍBLICA -->
             <button id="generateButton" class="btn-gold" title="Proyectar cita bíblica en pantalla">
               <svg class="icon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              <span>Enviar cita a TV</span>
+              <span>Proyectar cita</span>
             </button>
 
             <button id="broadcastBibleOverlayButton" class="btn-overlay-obs" title="Proyectar banner animado en Transmisión OBS">
               <svg class="icon" viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
-              <span>Banner en OBS</span>
+              <span>Mostrar en OBS</span>
             </button>
 
             <button id="clearSearchButton" class="btn-danger" title="Limpiar campos de búsqueda">
@@ -349,7 +354,7 @@
           <!-- BOTÓN PARA CAMBIAR DE CANTO / VOLVER A VER LA LISTA CUANDO HAY UN CANTO SELECCIONADO -->
           <button id="btnShowChoirList" class="btn-show-choir-list" type="button" style="display: none;">
             <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <span>Mostrar Lista de Cantos del Coro / Cambiar Canto</span>
+            <span>Cambiar canto</span>
           </button>
 
           <!-- LISTA RÁPIDA DE RESULTADOS DE CORO -->
@@ -363,15 +368,15 @@
             <div class="choir-project-actions">
               <button id="btnProjectChoirTitleOnly" class="btn-gold-outline" title="Proyectar solo el título en pantalla completa">
                 <svg class="icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                <span>Enviar título a TV</span>
+                <span>Proyectar portada</span>
               </button>
               <button id="btnProjectChoirWithLyrics" class="btn-gold" title="Entrar directo a proyectar la letra en pantalla completa">
                 <svg class="icon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                <span>Enviar letra a TV</span>
+                <span>Proyectar letra</span>
               </button>
               <button id="btnProjectChoirOverlay" class="btn-overlay-obs" title="Activar banner animado El Coro Canta en Transmisión OBS">
                 <svg class="icon" viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>
-                <span>Banner en OBS</span>
+                <span>Mostrar en OBS</span>
               </button>
               <button id="btnOpenChoirLyricsEditor" class="btn-action-edit" title="Abrir editor de letra completa de este canto del coro (modo emergencia seguro sin proyectar en pantallas)">
                 <svg class="icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
@@ -604,9 +609,9 @@
                 <h2 id="selectedPresentationTitle" class="hymn-selected-title">TITULO</h2>
               </div>
               <div class="hymn-selected-actions">
-                <button type="button" id="btnProjectPresFirst" class="btn-gold" title="Enviar la primera diapositiva a TV">
+                <button type="button" id="btnProjectPresFirst" class="btn-gold" title="Proyectar la diapositiva preparada">
                   <svg class="icon" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                  <span>Enviar primera a TV</span>
+                  <span>Proyectar primera</span>
                 </button>
                 <button type="button" id="btnDeselectPresentation" class="btn-danger" title="Quitar la preparación; la salida a TV se conserva">
                   <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -685,7 +690,7 @@
         <div class="monitor-card-header">
           <div class="monitor-title">
             <img src="/logo_lldm_oficial.svg" alt="LLDM" class="monitor-icon">
-            <div><h2 class="tv-monitor-title">Salida a TV</h2></div>
+            <div><h2 class="tv-monitor-title">Vista previa</h2></div>
           </div>
           <div style="display: flex; align-items: center; gap: 6px;">
                         <div id="monitor-status-badge" class="status-badge status-idle" style="padding: 7px 10px; font-size: 11px;">
@@ -711,14 +716,19 @@
           <div id="tv-connection" class="connection-notice" role="status" hidden></div>
         </div>
 
-        <!-- ACCIONES RÁPIDAS DEL MONITOR (PC) -->
+        <div id="deskState">
+          <div id="liveTitle"></div>
+          <button id="outputSummary" title="Comprobar salidas">Comprobando salidas…</button>
+          <div id="liveTimer" hidden><time></time><button data-command="EXTEND_TIMER">Añadir 30 segundos</button><button data-command="HOLD_TIMER">Mantener en pantalla</button></div>
+          <div id="liveBanner" hidden><span></span><button data-command="HIDE_OVERLAY">Ocultar banner de OBS</button></div>
+        </div>
         <div class="monitor-quick-actions">
           <button id="mon-btn-prev" class="btn-mon-nav" title="Diapositiva Anterior (Flecha Izq)">
             <svg class="icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-            <span>Ant</span>
+            <span>Anterior</span>
           </button>
           <button id="mon-btn-next" class="btn-mon-nav btn-mon-primary" title="Diapositiva Siguiente (Flecha Der)">
-            <span>Sig</span>
+            <span>Siguiente</span>
             <svg class="icon" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
           </button>
           <button id="mon-btn-prev-sec" class="btn-mon-nav" title="Estrofa Anterior (Flecha Arriba)">
@@ -727,17 +737,24 @@
           <button id="mon-btn-next-sec" class="btn-mon-nav" title="Siguiente Estrofa / Coro (Flecha Abajo)">
             <svg class="icon" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
-          <button id="mon-btn-toggle-idle" class="btn-mon-idle-wide" title="Alternar Mostrar fondo de reposo (Esc)">
+          <button id="mon-btn-toggle-idle" class="btn-mon-idle-wide" title="Ocultar o reanudar la proyección">
             <svg class="icon" viewBox="0 0 24 24">
               <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
               <line x1="8" y1="21" x2="16" y2="21"/>
               <line x1="12" y1="17" x2="12" y2="21"/>
             </svg>
-            <span id="mon-btn-idle-label">Alternar Mostrar fondo de reposo</span>
+            <span id="mon-btn-idle-label">Ocultar</span>
           </button>
         </div>
 
         <!-- BOTÓN DISCRETO PARA VER GUÍA DE ATAJOS -->
+        <div id="deskExtras" hidden>
+        <div class="desk-actions">
+          <button data-command="UNDO" id="undoLive" disabled>Deshacer último cambio</button>
+          <button id="endLive" disabled>Finalizar proyección</button>
+        </div>
+        <label class="banner-choice"><input type="checkbox" id="autoBanner" checked> Banner automático en OBS</label>
+        </div>
         <button id="btnOpenShortcutsMonitor" class="btn-shortcuts-pill" title="Ver guía de atajos de teclado (F1)" style="margin-top: 10px;">
           <svg class="icon" viewBox="0 0 24 24" style="width: 14px; height: 14px; stroke: var(--gold-lldm);"><rect x="2" y="4" width="20" height="16" rx="2" ry="2"/><path d="M6 8h.001M10 8h.001M14 8h.001M18 8h.001M8 12h.001M12 12h.001M16 12h.001M7 16h10"/></svg>
           <span>Atajos de Cabina (F1)</span>
@@ -753,17 +770,17 @@
       <!-- Fila superior secundaria: Estrofas y Fondo -->
       <button id="footer-btn-prev-sec" class="btn-nav" title="Sección / Estrofa Anterior (Flecha Arriba)">
         <svg class="icon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
-        <span>Estrofa Ant.</span>
+        <span>Estrofa ant.</span>
       </button>
 
       <button id="footer-btn-next-sec" class="btn-nav" title="Siguiente Sección / Coro (Flecha Abajo)">
-        <span>Sig. Estrofa / Coro</span>
+        <span>Estrofa sig.</span>
         <svg class="icon" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
       </button>
 
-      <button id="footer-btn-background" class="btn-nav" title="Mostrar fondo en TV" aria-label="Mostrar fondo en TV">
+      <button id="footer-btn-background" class="btn-nav" title="Ocultar en TV" aria-label="Ocultar en TV">
         <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-        <span>Fondo</span>
+        <span>Ocultar</span>
       </button>
 
       <!-- Fila inferior hasta el fondo: Botones principales GIGANTES de Anterior y Siguiente para pulgar -->
@@ -928,7 +945,40 @@
   </div>
 
   <script src="/bibleData.js"></script>
+  <dialog class="desk-dialog" id="deskDialog" aria-labelledby="deskHeading">
+    <div class="desk-heading"><h2 id="deskHeading">Buscar</h2><button id="closeDesk">Cerrar</button></div>
+    <section id="outputPanel" hidden>
+      <div id="mobileDesk"></div>
+      <div id="diagnostics"></div>
+      <p>La conexión confirma la recepción en el navegador. Comprueba la imagen en el televisor y la escena de OBS.</p>
+      <div class="desk-actions"><a href="/pantalla" target="_blank" rel="noopener">Abrir pantalla</a><a href="/control/test-screen.html" target="_blank" rel="noopener">Abrir patrón de prueba</a></div>
+    </section>
+    <section id="orderPanel" hidden>
+      <div class="desk-actions">
+        <input id="orderName" maxlength="80" aria-label="Nombre del programa">
+        <select id="orders" aria-label="Programas guardados"></select>
+        <button id="newOrder">Nuevo</button><button id="copyOrder">Duplicar</button>
+        <button id="exportOrder">Exportar</button><button id="importOrder">Importar</button>
+        <input id="orderFile" type="file" accept=".json" hidden>
+      </div>
+      <p>Elige qué proyectar cuando lo necesites. Se guarda en este navegador.</p>
+      <div class="desk-actions"><button id="addOrder">+ Agregar contenido</button></div>
+      <ol id="orderRows"></ol>
+    </section>
+    <section id="findPanel" hidden>
+      <input id="globalQuery" type="search" aria-label="Buscar contenido" placeholder="Número, título, Juan 3:16, texto bíblico o tema…">
+      <div id="globalResults"></div>
+    </section>
+    <section id="practicePanel" hidden>
+      <p id="practiceLabel"></p>
+      <iframe id="practiceScreen" title="Ensayo privado" tabindex="-1"></iframe>
+      <div class="desk-actions"><button id="practicePrev">Anterior</button><span id="practicePage"></span><button id="practiceNext">Siguiente</button><button id="practiceBack">Salir del ensayo</button></div>
+    </section>
+    <p role="status" id="deskMessage"></p>
+    <button id="returnOrder" hidden>Ver programa</button>
+  </dialog>
   <script type="module" src="/control/app.js"></script>
+  <script type="module" src="/control/desk.js"></script>
   <form id="updatePreferencesForm" hidden></form>
   <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
     <form id="settingsForm">
@@ -1067,7 +1117,7 @@
       </fieldset></section>
 <section role="tabpanel" id="settings-panel-advanced" aria-labelledby="settings-tab-advanced" data-settings-panel="advanced" hidden>
       
-      <fieldset class="settings-section quick-editor-setting"><legend>Interfaz principal</legend><label class="settings-toggle"><input id="showQuickLyricsEditor" type="checkbox" role="switch"><span>Mostrar «Editar letra» en Himnario y Coro</span></label><p class="settings-note">Muestra el botón junto a las acciones del canto seleccionado. Guarda los ajustes para aplicar el cambio.</p></fieldset>
+      <fieldset class="settings-section quick-editor-setting"><legend>Interfaz principal</legend><label class="settings-toggle"><input id="showQuickLyricsEditor" type="checkbox" role="switch"><span>Mostrar «Editar letra» en Himnario y Coro</span></label><p class="settings-note">Muestra la opción en el menú Más del canto seleccionado. Guarda los ajustes para aplicar el cambio.</p></fieldset>
       <details class="settings-advanced update-settings"><summary>Actualizaciones del programa</summary><div class="settings-section">
         <p id="updatesCurrent" class="settings-note">Sin consulta de versión todavía.</p>
         <label class="settings-toggle"><input id="automaticUpdateChecks" form="updatePreferencesForm" type="checkbox" role="switch" disabled><span id="updatePreferenceLabel">Buscar versiones al iniciar el programa</span></label>

@@ -1,7 +1,7 @@
 const outputLength = value => window.OutputViewport.length(value);
 const lyricsPreview = new URLSearchParams(location.search).has('lyricsPreview');
 const lite = new URLSearchParams(location.search).get('lite') === '1';
-if (!lyricsPreview) document.getElementById('idle-frame').src = lite ? '/idle.html?lite=1' : '/idle.html';
+if (!lyricsPreview || location.search.includes('practice')) document.getElementById('idle-frame').src = lite ? '/idle.html?lite=1' : '/idle.html';
 const songFonts = new Map();
 const songBackgrounds = new Map();
 const bibleBackgroundUrls = new Map();
@@ -469,17 +469,17 @@ const stageIdle = document.getElementById('stage-idle');
       if (event.origin !== location.origin || event.source !== carteleriaFrame?.contentWindow || !event.data) return;
       if (event.data.type === 'LIST_OUTPUT_READY') { listReady = event.data; revealList(); return; }
       const act = event.data.action || event.data.type;
-      if (act === 'EXIT_CARTELERIA') {
+      if (!lyricsPreview && act === 'EXIT_CARTELERIA') {
         fetch('/api/control/action', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'CLEAR_PROJECTION' })
+          body: JSON.stringify({ action: 'END_LIVE' })
         }).catch(() => {});
       }
     });
 
     window.addEventListener('keydown', (e) => {
-      if (lite) return;
+      if (lite || lyricsPreview) return;
       if (e.key === 'ArrowRight' || e.key === ' ') {
         e.preventDefault();
         fetch('/api/control/action', {
@@ -513,14 +513,14 @@ const stageIdle = document.getElementById('stage-idle');
         fetch('/api/control/action', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'CLEAR_PROJECTION' })
+          body: JSON.stringify({ action: 'SET_IDLE' })
         }).catch(() => {});
       }
     });
 
     function connectWs() {
       const loc = window.location;
-      const wsUrl = (loc.protocol === 'https:' ? 'wss://' : 'ws://') + loc.host + '/ws?view=output';
+      const wsUrl = (loc.protocol === 'https:' ? 'wss://' : 'ws://') + loc.host + '/ws?view=output' + (window === window.top ? '&output=tv' : '');
       const socket = new WebSocket(wsUrl);
 
       socket.onopen = () => {
@@ -542,7 +542,8 @@ const stageIdle = document.getElementById('stage-idle');
               if (!committed) return;
               requestAnimationFrame(() => {
                 if (incomingRevision !== revision || socket.readyState !== WebSocket.OPEN) return;
-              outputStatus.revision = revision;
+                if (window === window.top) socket.send(JSON.stringify({ type:'RENDERED', revision }));
+                outputStatus.revision = revision;
               outputStatus.connected = true;
                 reportOutputStatus();
               });

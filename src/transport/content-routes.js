@@ -29,7 +29,7 @@ function installContentRoutes({ app, projectionState, publishProjection, setting
     projectionState.slides = [slide];
     projectionState.currentSlideIndex = 0;
 
-    publishProjection({ repeat: true });
+    publishProjection({ autoBanner: req.body.autoBanner !== false, repeat: true });
     res.json({ success: true, state: projectionState });
   });
 
@@ -55,7 +55,7 @@ function installContentRoutes({ app, projectionState, publishProjection, setting
     projectionState.slides = [slide];
     projectionState.currentSlideIndex = 0;
 
-    publishProjection({ repeat: true });
+    publishProjection({ autoBanner: req.body.autoBanner !== false, repeat: true });
     res.json({ success: true, state: projectionState });
   });
 
@@ -78,7 +78,7 @@ function installContentRoutes({ app, projectionState, publishProjection, setting
     projectionState.slides = [slide];
     projectionState.currentSlideIndex = 0;
 
-    publishProjection({ repeat: true });
+    publishProjection({ autoBanner: req.body.autoBanner !== false, repeat: true });
     res.json({ success: true, state: projectionState });
   });
 
@@ -103,7 +103,7 @@ function installContentRoutes({ app, projectionState, publishProjection, setting
     projectionState.slides = slides;
     projectionState.currentSlideIndex = 0;
 
-    publishProjection({ repeat: true });
+    publishProjection({ autoBanner: req.body.autoBanner !== false, repeat: true });
     res.json({ success: true, state: projectionState });
   });
 }

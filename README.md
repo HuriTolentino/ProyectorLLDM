@@ -77,6 +77,24 @@ Para ajustar cuánto duran las citas y los temas, abre **Ajustes → Fondo de TV
 
 ---
 
+## Primera reunión en la cabina actualizada
+
+1. En la computadora abre **Más → Comprobar salidas**. Abre la pantalla en el segundo monitor y comprueba los bordes con el patrón de prueba. La cabina verifica ventanas del navegador, no la entrada física de la TV ni la emisión de OBS.
+2. Busca un himno por número o título. Selecciona una estrofa para prepararla y pulsa **Proyectar letra**. La portada y el envío manual de gráficos están en **Más** junto al canto. El banner automático se configura en **Más** de la barra superior.
+3. Durante el canto, pulsa una estrofa para ir directamente a ella o usa **Anterior** y **Siguiente**. Puedes buscar el próximo canto sin interrumpir la salida.
+4. **Ocultar** deja el fondo institucional en TV y conserva el canto y la estrofa. Puedes avanzar o elegir otra estrofa en privado. **Reanudar** muestra la posición elegida. En el monitor, **Más → Finalizar** retira el contenido. **Deshacer** recupera la posición anterior de TV en esta sesión. Los banners se controlan por separado.
+5. En el celular, **Control** reúne el estado de salidas, el temporizador y las opciones secundarias. Desde los ajustes de conexión de la PC puedes limitar cada dispositivo a avanzar y retroceder.
+
+### Control en tablet
+
+En vertical, la vista previa y los controles quedan arriba. En horizontal, la vista previa aparece a la derecha. Desplaza la lista sin mover el monitor. Toca las flechas para avanzar o retroceder dentro del canto y **Ocultar** para conservar tu posición sobre el fondo institucional.
+
+### Preparar un programa
+
+En **Más → Programa → Agregar contenido** (en el celular, **Control → Programa → Agregar contenido**), busca una cita como Juan 3:16 o el título de un canto. Abre **Más → Añadir al programa** junto al resultado. Puedes añadir temas, listas y presentaciones. Usa **Más → Ensayar** para recorrer las diapositivas de un elemento sin enviarlas a la salida. **Proyectar** envía solo el elemento elegido. Puedes volver al programa cuando lo necesites, sin seguir una secuencia.
+
+Arrastra los elementos o usa las flechas del menú de cada fila. **Organizar** permite crear, duplicar, exportar e importar programas. El programa, los favoritos y los recientes se guardan en el navegador de ese equipo. Exporta el JSON por separado antes de cambiar de computadora. Los archivos de presentación y los catálogos referenciados deben existir en el equipo de destino.
+
 ## Controles rápidos de teclado
 
 Para operar con agilidad durante el servicio:
@@ -86,12 +104,15 @@ Para operar con agilidad durante el servicio:
 | **`Espacio`** o **`→`** | Avanzar al siguiente cuadro o estrofa. |
 | **`←`** | Retroceder al cuadro anterior. |
 | **`↓`** / **`↑`** | Saltar a la siguiente o anterior estrofa completa. |
-| **`B`** | Mostrar u ocultar el **Fondo institucional** en las TV. |
+| **`B`** | Ocultar o reanudar la proyección en TV. |
 | **`O`** | Ocultar inmediatamente el banner en OBS. |
-| **`Esc`** | Limpiar la pantalla y regresar al fondo de reposo. |
+| **`Esc`** | Cerrar el menú o diálogo, salir del campo activo o mostrar fondo sin perder la preparación. |
+| **`Ctrl + K`** | Buscar en toda la cabina. |
 | **`F1`** | Ver la ayuda de controles en pantalla. |
 
-*(Puedes personalizar todos estos atajos en cualquier momento en el menú de **Ajustes**).*
+En **Ajustes → Atajos** puedes personalizar la navegación, el fondo, los gráficos y la ayuda. Esc y la búsqueda general conservan sus teclas.
+
+Para desarrollo, ejecuta `npm test` y `npm run test:cabina`. La segunda prueba requiere Chrome instalado y usa datos temporales sin conectar OBS.
 
 ---
 

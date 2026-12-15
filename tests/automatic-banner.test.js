@@ -56,6 +56,9 @@ test('enviar contenido a TV dispara OBS una vez; avanzar o preparar no repite el
     assert.equal(banners().length, before + 1);
     assert.equal(banners().at(-1).type, type);
   }
+  const beforeSilent = banners().length;
+  assert.equal(await post('/api/project/theme', { title:'Solo TV', autoBanner:false }),200);
+  assert.equal(banners().length,beforeSilent);
   const bible = banners().find(banner => banner.type === 'bible');
   assert.equal(bible.fullText, 'Juan 3:14');
   await post('/api/control/action', { action: 'CLEAR_PROJECTION' });

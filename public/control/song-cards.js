@@ -1,12 +1,14 @@
+import { sendWsAction } from './connection.js';
+import { isSameItem } from './html.js';
 export function decorateSongCard(card, slide, index, total) {
   card.dataset.section = slide.sectionLabel || 'Título';
   card.tabIndex = 0;
   card.setAttribute('role', 'button');
   card.setAttribute('aria-label', `${slide.sectionLabel || 'Título'}, pantalla ${index + 1} de ${total}`);
   card.addEventListener('keydown', event => {
-    if (event.key === 'Enter') {
+    if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      card.click();
+      if (!event.repeat) card.click();
     }
   });
   if (index === total - 1) {
@@ -27,7 +29,7 @@ export function updateSongProgress(grid, state, matches) {
   const index = state.currentSlideIndex, slide = state.slides[index];
   const current = slide.isTitleOnly ? 'Título' : slide.sectionLabel || 'Canto';
   const next = state.slides[index + 1];
-  progress.textContent = `En TV: ${current} · ${index + 1} de ${state.slides.length} · ${next ? 'Sigue: ' + (next.sectionLabel || 'Canto') : 'Fin del canto'}`;
+  progress.textContent = `${state.hiddenByOperator ? 'Oculto' : 'Actual'}: ${current} · ${index + 1} de ${state.slides.length} · ${next ? 'Sigue: ' + (next.sectionLabel || 'Canto') : 'Fin del canto'}`;
 }
 
 export function revealCurrentCard(grid, matches, index) {
@@ -70,4 +72,25 @@ export function revealCurrentCard(grid, matches, index) {
       card.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior });
     }
   });
+}
+
+export function prepareSlide(grid, card, state, type, selected, index) {
+  if (state?.contentType === type && isSameItem(selected, state.activeItem)) {
+    if (state.hiddenByOperator) {
+      sendWsAction('SELECT_HIDDEN', { index, revision: state.revision });
+      return 'hidden';
+    }
+    if (state.phase === 'active') return false;
+  }
+  grid.querySelectorAll('[aria-pressed=true]').forEach(el => el.setAttribute('aria-pressed', 'false'));
+  card.setAttribute('aria-pressed', 'true');
+  const prefix = type === 'hymn' ? 'Hymn' : 'Choir';
+  const button = document.getElementById('btnProject' + prefix + (index ? 'WithLyrics' : 'TitleOnly'));
+  if (!index) button.closest('[popover]')?.showPopover();
+  button.focus({preventScroll:true});
+  return true;
+}
+export function preparedIndex(grid) {
+  const index = [...grid.children].findIndex(el => el.getAttribute('aria-pressed') === 'true');
+  return index > 0 ? index : 1;
 }

@@ -1,3 +1,4 @@
+import { prepareSlide, preparedIndex } from './song-cards.js';
 import { decorateSongCard } from './song-cards.js';
 import { setSelection } from './selection.js';
 import { broadcastToOverlay } from './transmission.js';
@@ -82,8 +83,9 @@ async function searchChoir(q) {
       const lbl = document.getElementById("tabCoroLabel");
       if (lbl) lbl.textContent = 'Coro';
     }
+    return currentChoirList;
   } catch (e) {
-    if (mySeq === choirSearchSeq) console.error("Error buscando cantos del coro:", e);
+    if (mySeq === choirSearchSeq) showToast('No se pudo buscar. Comprueba la conexión e intenta de nuevo.');
   }
 }
 
@@ -98,7 +100,8 @@ function renderChoirResults(songs) {
   const frag = document.createDocumentFragment();
   for (let i = 0; i < songs.length; i++) {
     const s = songs[i];
-    const div = document.createElement("div");
+    const div = document.createElement("button");
+    div.type = "button";
     div.className = "choir-result-item" + (selectedChoirSong && String(selectedChoirSong.id || selectedChoirSong.number) === String(s.id || s.number) ? " selected" : "");
     div.dataset.choirId = String(s.id || s.number || '');
     div.innerHTML = `
@@ -112,7 +115,11 @@ function renderChoirResults(songs) {
   choirResultsList.appendChild(frag);
 }
 
-async function selectChoirSong(song) {
+let selectionRequest = 0;
+export async function selectChoirSong(song) {
+  const token = ++selectionRequest;
+  const detail = await (await request(`/api/coro/${song.id || song.number}`)).json();
+  if (token !== selectionRequest) return;
   setSelectedChoirSong(song);
   if (selectedChoirTitle) {
     selectedChoirTitle.textContent = song.title ? `CANTO DEL CORO - ${song.title.toUpperCase()}` : 'CANTO DEL CORO';
@@ -123,8 +130,6 @@ async function selectChoirSong(song) {
   document.activeElement.blur();
   setChoirListCollapsed(true);
 
-  const detail = await (await request(`/api/coro/${song.id || song.number}`)).json();
-  if (String(selectedChoirSong?.id || selectedChoirSong?.number) !== String(song.id || song.number)) return;
   renderChoirSlides(detail.slides);
   try {
     await request('/api/control/selection', {
@@ -165,6 +170,12 @@ function renderChoirSlides(slides) {
     }
 
     card.addEventListener("click", async () => {
+      const preparation = prepareSlide(choirSlidesGrid, card, globalState, "choir", selectedChoirSong, idx);
+      if (preparation === 'hidden') return;
+      if (preparation) {
+        showToast(idx ? "Preparada la diapositiva " + (idx + 1) + ". Pulsa Proyectar letra." : "Portada preparada. Pulsa Proyectar portada.");
+        return;
+      }
       await request('/api/project/choir', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -211,7 +222,7 @@ if (btnProjectChoirWithLyrics) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         choirId: selectedChoirSong.id || selectedChoirSong.number,
-        startIndex: 1,
+        startIndex: preparedIndex(choirSlidesGrid),
         announce: true
       })
     });
@@ -241,31 +252,22 @@ if (choirSearchInput) {
   choirSearchInput.addEventListener("input", (e) => {
     setChoirListCollapsedOnMobile(false);
     clearTimeout(choirSearchDebounceTimer);
+    choirSearchSeq++;
     const val = e.target.value.trim();
     choirSearchDebounceTimer = setTimeout(() => {
       searchChoir(val);
     }, 150);
   });
 
-  choirSearchInput.addEventListener("keypress", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      clearTimeout(choirSearchDebounceTimer);
-      const q = choirSearchInput.value.trim().toLowerCase();
-      if (currentChoirList.length > 0) {
-        const exactMatch = currentChoirList.find(c => (c.title || '').toLowerCase() === q) || currentChoirList[0];
-        if (exactMatch) {
-          selectChoirSong(exactMatch);
-          return;
-        }
-      }
-      searchChoir(choirSearchInput.value.trim()).then(() => {
-        if (currentChoirList.length > 0) {
-          const exactMatch = currentChoirList.find(c => (c.title || '').toLowerCase() === q) || currentChoirList[0];
-          if (exactMatch) selectChoirSong(exactMatch);
-        }
-      });
-    }
+  choirSearchInput.addEventListener("keydown", async event => {
+    if (event.key !== "Enter" || event.isComposing || event.repeat) return;
+    event.preventDefault();
+    clearTimeout(choirSearchDebounceTimer);
+    const q = event.target.value.trim();
+    const results = await searchChoir(q);
+    if (!results?.length || event.target.value.trim() !== q) return;
+    const item = results.find(row => String(row.number) === q) || results.find(row => row.title?.toLowerCase() === q.toLowerCase()) || results[0];
+    await selectChoirSong(item);
   });
 }
 
@@ -290,6 +292,7 @@ if (clearChoirSearchBtn) {
 }
 
 function setSelectedChoirSong(value) {
+  if (!value) selectionRequest++;
   selectedChoirSong = value;
   setSelection('choir', value);
   if (choirResultsList) {

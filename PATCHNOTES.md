@@ -1,5 +1,20 @@
 # Notas de cambios
 
+## Versión 1.6.0
+
+- En tablet, la vista previa queda arriba en vertical y a la derecha en horizontal. El repertorio se desplaza por separado.
+- **Ocultar** conserva el canto. Mientras se muestra el fondo puedes cambiar de estrofa en privado y pulsar **Reanudar** cuando corresponda.
+- Antes de proyectar, toca una estrofa para prepararla. Durante el canto, tócala para cambiar la letra en pantalla.
+- **Esc** cierra primero el menú, la ventana o el campo activo. La pausa y el vencimiento de una cita conservan la preparación.
+- Usa **Más** para deshacer un cambio, finalizar, ajustar el temporizador u ocultar un banner. El estado de las ventanas de TV y gráficos se comprueba por separado.
+
+### Preparación
+
+- **Ctrl + K** busca cantos, títulos, referencias bíblicas y presentaciones.
+- **Programa** permite guardar contenido, ensayar un elemento y proyectarlo cuando haga falta. Está en **Más** en computadora y tablet, y en **Control** en celular.
+- Los programas se guardan en el navegador. Usa **Organizar → Exportar** para trasladarlos. Las presentaciones se importan por separado.
+- Desde los ajustes de conexión puedes limitar un dispositivo a avanzar y retroceder.
+
 ## Versión 1.5.3
 
 - Personaliza el overlay de transmisión en **Ajustes → Configurar OBS**. Importa un diseño en PNG, JPG o WebP y ajusta el ancho, el alto, el encuadre, los colores y la posición del banner. Los PNG y WebP transparentes dejan ver la cámara detrás del diseño.

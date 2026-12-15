@@ -43,7 +43,7 @@ pause.addEventListener('click', async () => {
 });
 previous.addEventListener('click', () => sendWsAction('PREV_SLIDE'));
 next.addEventListener('click', () => sendWsAction('NEXT_SLIDE'));
-document.getElementById('btnStopCarteleria').addEventListener('click', () => sendWsAction('CLEAR_PROJECTION'));
+document.getElementById('btnStopCarteleria').addEventListener('click', () => sendWsAction('END_LIVE'));
 function updateLists(snapshot) {
   updateWeek(snapshot.document.currentWeek);
   supportsDuration = Number.isInteger(snapshot.document.rotationSeconds);

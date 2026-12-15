@@ -14,6 +14,10 @@ function createMobileAccess({ isOwner = loopback, publicOrigin } = {}) {
     .find(part => part.startsWith(cookieName + '='))?.slice(cookieName.length + 1);
   const authorized = req => isOwner(req) || (sessions.get(sessionId(req))?.expires || 0) > Date.now();
 
+  const isDevice = req => !isOwner(req) && sessions.has(sessionId(req));
+  const allowed = (req, action) => !isDevice(req) || !sessions.get(sessionId(req)).limited ||
+    ['NEXT_SLIDE','PREV_SLIDE','NEXT_SECTION','PREV_SECTION'].includes(action);
+
   function install(app, getLocalAddress, revokeConnections, onSessionJoined = () => {}) {
     app.post('/api/mobile/invite', async (req, res) => {
       if (!isOwner(req)) return res.sendStatus(403);
@@ -50,6 +54,13 @@ function createMobileAccess({ isOwner = loopback, publicOrigin } = {}) {
       if (!isOwner(req)) return res.sendStatus(403);
       res.set('Cache-Control', 'no-store').json([...sessions.values()].filter(session => session.expires > Date.now()));
     });
+    app.patch('/api/mobile/sessions/:id', (req, res) => {
+      if (!isOwner(req)) return res.sendStatus(403);
+      const device = [...sessions.values()].find(item => item.id === req.params.id);
+      if (!device || typeof req.body?.limited !== 'boolean') return res.sendStatus(400);
+      device.limited = req.body.limited;
+      res.json(device);
+    });
     app.delete('/api/mobile/sessions/:id', (req, res) => {
       if (!isOwner(req)) return res.sendStatus(403);
       for (const [key, session] of sessions) {
@@ -78,9 +89,14 @@ function createMobileAccess({ isOwner = loopback, publicOrigin } = {}) {
       res.json({ ok: true, message: 'Se abrió la configuración de Zona Wi-Fi móvil.' });
     });
 
-    if (publicOrigin) return;
+
     app.use((req, res, next) => {
-      if (authorized(req)) return next();
+      if (authorized(req)) {
+        if (!['GET','HEAD','OPTIONS'].includes(req.method) && !allowed(req, req.path === '/api/control/action' ? req.body?.action : null))
+          return res.status(403).json({ error: 'Este dispositivo solo puede avanzar o retroceder.' });
+        return next();
+      }
+      if (publicOrigin) return next();
       const reading = ['GET', 'HEAD'].includes(req.method);
       const pathname = req.path.toLowerCase();
       if (reading && /^\/(?:control(?:\.html)?\/?|carteleria\/?)$/i.test(req.path)) {
@@ -94,7 +110,7 @@ function createMobileAccess({ isOwner = loopback, publicOrigin } = {}) {
     });
   }
 
-  return { install, authorized };
+  return { install, authorized, allowed, isDevice };
 }
 
 module.exports = { createMobileAccess };

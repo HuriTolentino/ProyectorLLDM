@@ -315,7 +315,7 @@ function updateBibleModeUi() {
       btnBibleModeText.style.background = 'transparent';
       btnBibleModeText.style.color = '#cbd5e1';
       const genBtn = document.getElementById('generateButton');
-      if (genBtn) genBtn.querySelector('span').textContent = 'Enviar cita a TV';
+      if (genBtn) genBtn.querySelector('span').textContent = 'Proyectar cita';
     } else {
       btnBibleModeText.classList.add('active');
       btnBibleModeText.style.background = 'var(--gold-primary, #cc9900)';
@@ -324,7 +324,7 @@ function updateBibleModeUi() {
       btnBibleModeCitation.style.background = 'transparent';
       btnBibleModeCitation.style.color = '#cbd5e1';
       const genBtn = document.getElementById('generateButton');
-      if (genBtn) genBtn.querySelector('span').textContent = 'Enviar cita y texto a TV';
+      if (genBtn) genBtn.querySelector('span').textContent = 'Proyectar cita y texto';
     }
   }
 }

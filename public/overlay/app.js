@@ -663,7 +663,7 @@ function connectCabinaWS() {
     try {
         const host = window.location.host || 'localhost:4000';
         const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-        const wsUrl = `${protocol}//${host}/ws?view=output`;
+        const wsUrl = `${protocol}//${host}/ws?view=output` + (window === window.top ? "&output=overlay" : "");
         const pWs = new WebSocket(wsUrl);
 
         pWs.onopen = () => {
@@ -675,6 +675,7 @@ function connectCabinaWS() {
                 const data = JSON.parse(event.data);
                 if (data.type === 'STATE_UPDATE') {
                     window.LldmGraphics?.acceptState(data.state);
+                    if (window === window.top) pWs.send(JSON.stringify({ type:"RENDERED", revision:data.state.revision }));
                 } else if (new URLSearchParams(location.search).has('appearancePreview')) {
                     // A settings preview must never follow live production events.
                     return;

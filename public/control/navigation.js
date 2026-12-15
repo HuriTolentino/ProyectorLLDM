@@ -25,9 +25,7 @@ document.getElementById("footer-btn-prev-sec").addEventListener("click", () => s
 document.getElementById("footer-btn-next-sec").addEventListener("click", () => sendWsAction('NEXT_SECTION'));
 
 document.getElementById('footer-btn-background').addEventListener('click', () => {
-  clearSearchAndInputs({ includeAllCoreTabs: true });
-  deselectCurrentSong({ notify: false, blurActive: true });
-  sendWsAction('CLEAR_PROJECTION');
+  toggleStageState();
 });
 
 // BOTONES DE NAVEGACIÓN DEL MONITOR EN VIVO (PC)
@@ -80,11 +78,11 @@ function clearSearchAndInputs({ includeAllCoreTabs = false } = {}) {
   return clearedAny;
 }
 
-function deselectCurrentSong({ notify = true, blurActive = true, includePresentation = true, syncServer = true } = {}) {
+function deselectCurrentSong({ type, notify = true, blurActive = true, includePresentation = true, syncServer = true } = {}) {
   let wasSelected = false;
 
   // 1. Quitar selección de Himno Local
-  if (selectedHymn || getSelection('hymn') || (hymnSelectedHeader && hymnSelectedHeader.style.display !== 'none')) {
+  if ((!type || type === "hymn") && (selectedHymn || getSelection('hymn') || (hymnSelectedHeader && hymnSelectedHeader.style.display !== 'none'))) {
     setSelectedHymn(null);
     if (hymnSelectedHeader) hymnSelectedHeader.style.display = 'none';
     if (hymnSlidesGrid) hymnSlidesGrid.innerHTML = '';
@@ -97,7 +95,7 @@ function deselectCurrentSong({ notify = true, blurActive = true, includePresenta
   }
 
   // 2. Quitar selección de Canto del Coro
-  if (selectedChoirSong || getSelection('choir') || (choirSelectedHeader && choirSelectedHeader.style.display !== 'none')) {
+  if ((!type || type === "choir") && (selectedChoirSong || getSelection('choir') || (choirSelectedHeader && choirSelectedHeader.style.display !== 'none'))) {
     setSelectedChoirSong(null);
     if (choirSelectedHeader) choirSelectedHeader.style.display = 'none';
     if (choirSlidesGrid) choirSlidesGrid.innerHTML = '';
@@ -110,7 +108,7 @@ function deselectCurrentSong({ notify = true, blurActive = true, includePresenta
   }
 
   // 3. Quitar selección de Presentación PowerPoint
-  if (includePresentation && (selectedPresentation || getSelection('presentation') || (presentationSelectedHeader && presentationSelectedHeader.style.display !== 'none'))) {
+  if ((!type || type === "presentation") && includePresentation && (selectedPresentation || getSelection('presentation') || (presentationSelectedHeader && presentationSelectedHeader.style.display !== 'none'))) {
     setSelectedPresentation(null);
     if (presentationSelectedHeader) presentationSelectedHeader.style.display = 'none';
     if (presentationSlidesGrid) {
@@ -137,7 +135,7 @@ function deselectCurrentSong({ notify = true, blurActive = true, includePresenta
     request('/api/control/selection', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ clearAll: true })
+      body: JSON.stringify(type ? { type, id: null } : { clearAll: true })
     }).catch(() => {});
   }
 
@@ -154,29 +152,20 @@ function deselectCurrentSong({ notify = true, blurActive = true, includePresenta
 const btnDeselectHymn = document.getElementById("btnDeselectHymn");
 if (btnDeselectHymn) {
   btnDeselectHymn.addEventListener("click", () => {
-    clearSearchAndInputs({ includeAllCoreTabs: false });
-    deselectCurrentSong({ notify: true });
+    deselectCurrentSong({ type: "hymn", notify: true });
   });
 }
 
 const btnDeselectChoir = document.getElementById("btnDeselectChoir");
 if (btnDeselectChoir) {
   btnDeselectChoir.addEventListener("click", () => {
-    clearSearchAndInputs({ includeAllCoreTabs: false });
-    deselectCurrentSong({ notify: true });
+    deselectCurrentSong({ type: "choir", notify: true });
   });
 }
 
 function toggleStageState() {
-  if (globalState && globalState.phase === 'active') {
-    clearSearchAndInputs({ includeAllCoreTabs: true });
-    deselectCurrentSong({ notify: false, blurActive: true });
-    sendWsAction('SET_IDLE');
-    showToast("Pantalla en Reposo");
-  } else {
-    sendWsAction('SET_ACTIVE');
-    showToast("Pantalla Activada (En Proyección)");
-  }
+  if (!globalState?.slides.length) return;
+  sendWsAction(globalState.phase === 'active' ? 'SET_IDLE' : 'SET_ACTIVE');
 }
 
 document.getElementById("btn-toggle-idle").addEventListener("click", toggleStageState);
@@ -189,23 +178,40 @@ window.addEventListener('keydown', event => {
   if (event.defaultPrevented || event.isComposing) return;
   const editorOpen = lyricsEditorModal && lyricsEditorModal.style.display !== 'none';
   if (event.key === 'Escape') {
+    if (document.querySelector(':popover-open')) return;
     event.preventDefault();
-    try { sendWsAction('CLEAR_PROJECTION'); } catch (error) { showToast(error.message); }
+    if (event.repeat) return;
+    const desk = document.getElementById('deskDialog');
+    if (desk?.open) { desk.close(); return; }
     const deletion = document.getElementById('songDeleteDialog');
     if (deletion?.open) { deletion.close(); return; }
     const settings = document.getElementById('settingsDialog');
     if (settings?.open) { closeSettings(); return; }
     if (editorOpen) { closeLyricsEditor(); return; }
     if (shortcutsModal?.style.display === 'flex') { closeShortcutsModal(); return; }
-    clearSearchAndInputs({ includeAllCoreTabs: true });
-    deselectCurrentSong({ notify: false, blurActive: true });
+    const dialog = document.querySelector('dialog[open]');
+    if (dialog) { dialog.close(); return; }
+    if (document.activeElement?.matches('input, textarea, select, [contenteditable="true"]')) {
+      const field = document.activeElement;
+      if (field.matches('#hymnSearchInput,#choirSearchInput,#presentationSearchInput,#bibleTextSearchInput')) {
+        clearEscapeFields(field.parentElement, true);
+      }
+      field.blur();
+      return;
+    }
+    if (globalState?.phase === 'active') {
+      try { sendWsAction('SET_IDLE'); } catch (error) { showToast(error.message); }
+    }
     return;
   }
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's' && editorOpen) {
     event.preventDefault(); saveLyricsToDisk(); return;
   }
   if (document.querySelector('dialog[open]') || editorOpen || event.repeat) return;
+  if (shortcutsModal?.style.display === 'flex' && keyboardAction(event) !== 'help') return;
+  if (document.querySelector(':popover-open')) return;
   const inputActive = document.activeElement?.matches('input, textarea, select, [contenteditable="true"]');
+  if (event.key === ' ' && event.target.closest?.('button,[role=button],a')) return;
   const action = keyboardAction(event);
   if (!action || (inputActive && action !== 'help')) return;
   event.preventDefault();
@@ -219,7 +225,7 @@ window.addEventListener('keydown', event => {
 
 export { deselectCurrentSong };
 
-window.addEventListener('clear-preparation', () => deselectCurrentSong({ notify: true }));
+window.addEventListener('clear-preparation', () => deselectCurrentSong({ type: "presentation", notify: true }));
 window.addEventListener('remote-escape-clear', () => {
   clearSearchAndInputs({ includeAllCoreTabs: true });
   deselectCurrentSong({ notify: false, blurActive: true, syncServer: false });

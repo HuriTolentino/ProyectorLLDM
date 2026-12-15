@@ -9,7 +9,7 @@ const btnCloseShortcutsModal = document.getElementById("btnCloseShortcutsModal")
 function renderShortcuts() {
   const settings = getSettings();
   if (!settings) return;
-  const labels = { nextSlide: 'Siguiente diapositiva', previousSlide: 'Diapositiva anterior', nextSection: 'Siguiente estrofa o sección', previousSection: 'Estrofa o sección anterior', toggleIdle: 'Fondo / reanudar', hideOverlay: 'Ocultar banner de OBS', help: 'Abrir / cerrar esta guía' };
+  const labels = { nextSlide: 'Siguiente diapositiva', previousSlide: 'Diapositiva anterior', nextSection: 'Siguiente estrofa o sección', previousSection: 'Estrofa o sección anterior', toggleIdle: 'Ocultar / reanudar', hideOverlay: 'Ocultar banner de OBS', help: 'Abrir / cerrar esta guía' };
   const body = shortcutsModal.querySelector('.shortcuts-modal-body'); body.replaceChildren();
   for (const [id, label] of Object.entries(labels)) {
     const row = document.createElement('div'); row.className = 'pc-control-row';
@@ -18,7 +18,7 @@ function renderShortcuts() {
     for (const binding of settings.keyboard[id]) { const key = document.createElement('span'); key.className = 'kbd-key'; key.textContent = keyLabel(binding); keys.appendChild(key); }
     row.append(text, keys); body.appendChild(row);
   }
-  for (const [label, key] of [['Fondo de TV y limpiar campos', 'Esc'], ['Confirmar tema o cita', 'Enter'], ['Guardar en editor de letras', 'Ctrl+S']]) {
+  for (const [label, key] of [['Cerrar ventana, salir del campo u ocultar la proyección', 'Esc'], ['Proyectar tema o cita', 'Enter'], ['Guardar en editor de letras', 'Ctrl+S']]) {
     const row = document.createElement('div'); row.className = 'pc-control-row';
     const text = document.createElement('span'); text.className = 'pc-control-desc'; text.textContent = label;
     const code = document.createElement('span'); code.className = 'kbd-key'; code.textContent = key; row.append(text, code); body.appendChild(row);
