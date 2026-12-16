@@ -53,7 +53,7 @@ body .mobile-session-item select {font:inherit;font-size:14px;background:var(--d
 #outputSummary,.banner-choice {color:var(--desk-muted); font-size:13px}
 #liveTimer,#liveBanner,.desk-actions,.desk-heading,.banner-choice {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #liveTimer,#liveBanner {margin-top:6px;color:var(--desk-mint);font-variant-numeric:tabular-nums}
-#liveTimer time,#liveBanner span {margin-right:auto}
+#liveTimer time,#liveBanner .banner-label {margin-right:auto}
 #deskState button,.desk-dialog button,.desk-dialog .desk-actions a {
   padding:8px 12px; min-height:36px; font-size:13px; font-weight:600; border:1px solid #485f7b;
   border-radius:7px; background:#213249; color:#eff5fc;cursor:pointer;line-height:1.35; text-decoration:none;
@@ -166,8 +166,10 @@ body #deskState #outputSummary:hover {text-decoration:underline}
 body.missing-tv #deskState #outputSummary {color:#efc482}
 body.empty-stage .right-monitor-column .monitor-quick-actions {display:none}
 body.empty-stage #liveTitle {font-weight:500;color:#d4dfed;font-size:14px}
-body.operator-ui :is(.hymn-project-actions,.choir-project-actions) {display:flex;width:100%;align-items:center;gap:8px;flex-wrap:nowrap}
-body.operator-ui :is(.hymn-project-actions,.choir-project-actions) > button.btn-gold {flex:1;min-height:44px;order:0;padding:10px;font-size:15px}
+body.operator-ui :is(.hymn-project-actions,.choir-project-actions) {display:flex;width:100%;align-items:center;gap:8px;flex-wrap:wrap}
+body.operator-ui :is(.hymn-project-actions,.choir-project-actions) > button.btn-gold {flex:1 1 150px;min-height:44px;order:0;padding:10px;font-size:15px}
+body.operator-ui :is(.hymn-project-actions,.choir-project-actions) > button.btn-gold-outline {flex:1 1 150px;min-height:44px;order:1;padding:10px;font-size:14px}
+body.operator-ui :is(.hymn-project-actions,.choir-project-actions) > .more-group {order:2}
 body :is(#btnShowHymnList,#btnShowChoirList) {background:none;border:0;text-align:left;justify-content:flex-start;padding:4px 0;min-height:32px}
 body :is(#hymnSearchBox,#choirSearchBox):has(input:placeholder-shown) .btn-danger {display:none}
 body #hymnResultsList,body #choirResultsList {column-gap:20px;row-gap:0}
@@ -195,8 +197,9 @@ body .desk-dialog .more-actions button {display:flex}
   body .right-monitor-column .monitor-card-header {min-height:40px}
 }
 
-body.operator-ui :is(.hymn-selected-header,.choir-selected-header).is-playing {flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px}
-body.operator-ui .is-playing :is(.hymn-project-actions,.choir-project-actions) {width:auto;flex:0 0 84px;container-type:normal;}
+body.operator-ui :is(.hymn-selected-header,.choir-selected-header).is-playing {flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:8px 10px}
+body.operator-ui .is-playing :is(.hymn-project-actions,.choir-project-actions) {width:auto;flex:0 0 auto;container-type:normal;}
+body.operator-ui .is-playing :is(.hymn-project-actions,.choir-project-actions) > button.btn-gold-outline {flex:0 0 auto;min-height:38px;padding:8px 12px;font-size:13px}
 body.operator-ui .is-playing :is(.hymn-selected-info,.choir-selected-info) {flex:1;min-width:0}
 body.operator-ui .is-playing h3 {overflow-wrap:anywhere;line-height:1.4}
 body .more-actions .banner-choice input {flex:none;min-width:18px;width:18px;padding:0}
@@ -250,6 +253,26 @@ body .monitor-quick-actions .btn-mon-nav span {position:absolute;width:1px;heigh
 body #deskState {display:flex;align-items:center;flex-wrap:wrap;gap:2px 12px}
 #liveTitle {width:100%}
 body #liveTimer,body #liveBanner {font-size:13px;margin:0;color:var(--desk-muted)}
+body #liveBanner {gap:8px}
+body #liveBanner .banner-ring-wrap {position:relative;display:inline-grid;place-items:center;width:32px;height:32px;flex:none}
+body #liveBanner .banner-ring {width:32px;height:32px;transform:rotate(-90deg)}
+body #liveBanner .banner-ring circle {fill:none;stroke-width:3}
+body #liveBanner .banner-ring-track {stroke:#273b52}
+body #liveBanner .banner-ring-fill {
+  stroke:var(--desk-mint);stroke-linecap:round;
+  stroke-dasharray:87.9646;
+  stroke-dashoffset:calc(87.9646 * (1 - var(--banner-progress, 1)));
+  transition:stroke-dashoffset 0.5s linear, stroke 0.25s ease;
+}
+body #liveBanner .banner-ring-seconds {
+  position:absolute;font-size:11px;font-weight:700;line-height:1;
+  color:var(--desk-mint);font-variant-numeric:tabular-nums;
+}
+body #liveBanner.banner-ending .banner-ring-fill {stroke:#e5c276}
+body #liveBanner.banner-ending .banner-ring-seconds {color:#e5c276}
+@media (prefers-reduced-motion: reduce) {
+  body #liveBanner .banner-ring-fill {transition:none}
+}
 body #liveTimer time {color:var(--desk-mint);font-weight:600}
 body .monitor-card-header #projectionOptions .more-trigger {padding:6px 9px;font-size:13px;min-width:0;min-height:34px}
 body .monitor-card-header #projectionOptions button:not(.more-trigger) {display:flex}

@@ -292,7 +292,7 @@
           <form id="bibleTextSearchForm" class="bible-text-search" role="search">
             <label for="bibleTextSearchInput">Buscar por texto bíblico</label>
             <div class="bible-text-search-controls">
-              <input id="bibleTextSearchInput" class="search-input" type="search" maxlength="300" autocomplete="off" placeholder="Escribe una frase que recuerdes…">
+              <input id="bibleTextSearchInput" class="search-input" type="text" maxlength="300" autocomplete="off" placeholder="Escribe una frase que recuerdes…">
               <button id="bibleTextSearchButton" type="submit" class="btn-gold">Buscar texto</button>
             </div>
             <p class="bible-text-search-help">No necesitas escribir tildes, espacios ni puntuación exactos.</p>
@@ -720,7 +720,7 @@
           <div id="liveTitle"></div>
           <button id="outputSummary" title="Comprobar salidas">Comprobando salidas…</button>
           <div id="liveTimer" hidden><time></time><button data-command="EXTEND_TIMER">Añadir 30 segundos</button><button data-command="HOLD_TIMER">Mantener en pantalla</button></div>
-          <div id="liveBanner" hidden><span></span><button data-command="HIDE_OVERLAY">Ocultar banner de OBS</button></div>
+          <div id="liveBanner" hidden><span class="banner-ring-wrap" aria-hidden="true"><svg class="banner-ring" viewBox="0 0 36 36"><circle class="banner-ring-track" cx="18" cy="18" r="14"/><circle class="banner-ring-fill" cx="18" cy="18" r="14"/></svg><strong class="banner-ring-seconds"></strong></span><span class="banner-label"></span><button data-command="HIDE_OVERLAY">Ocultar banner de OBS</button></div>
         </div>
         <div class="monitor-quick-actions">
           <button id="mon-btn-prev" class="btn-mon-nav" title="Diapositiva Anterior (Flecha Izq)">
@@ -966,7 +966,7 @@
       <ol id="orderRows"></ol>
     </section>
     <section id="findPanel" hidden>
-      <input id="globalQuery" type="search" aria-label="Buscar contenido" placeholder="Número, título, Juan 3:16, texto bíblico o tema…">
+      <input id="globalQuery" type="text" aria-label="Buscar contenido" placeholder="Número, título, Juan 3:16, texto bíblico o tema…" autocomplete="off">
       <div id="globalResults"></div>
     </section>
     <section id="practicePanel" hidden>

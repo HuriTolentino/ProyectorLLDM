@@ -143,12 +143,6 @@ function renderHymnSlides(slides) {
     }
 
     card.addEventListener("click", async () => {
-      const preparation = prepareSlide(hymnSlidesGrid, card, globalState, "hymn", selectedHymn, idx);
-      if (preparation === 'hidden') return;
-      if (preparation) {
-        showToast(idx ? "Preparada la diapositiva " + (idx + 1) + ". Pulsa Proyectar letra." : "Portada preparada. Pulsa Proyectar portada.");
-        return;
-      }
       await request('/api/project/hymn', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

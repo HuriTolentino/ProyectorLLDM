@@ -27,9 +27,10 @@ diagnostics.onclick = () => byId('openOutputs').click();
 const tools = more([diagnostics,byId('header-ip-badge'),byId('btnOpenShortcuts'),auto.parentElement], 'Más opciones de cabina');
 document.querySelector('.header-controls').append(tools);
 for (const type of ['Hymn','Choir']) {
+  const titleOnly = byId('btnProject'+type+'TitleOnly');
   const primary = byId('btnProject'+type+'WithLyrics');
   const actions = primary.parentElement;
-  actions.append(more([...actions.children].filter(el=>el!==primary), 'Más opciones del canto'));
+  actions.append(more([...actions.children].filter(el => el !== primary && el !== titleOnly), 'Más opciones del canto'));
 }
 byId('generateThemeButton').after(more([byId('broadcastThemeOverlayButton'),byId('clearThemeButton')], 'Más opciones del tema'));
 byId('generateButton').after(more([byId('broadcastBibleOverlayButton'),byId('clearSearchButton')], 'Más opciones de la cita'));
@@ -87,6 +88,7 @@ byId('endLive').onclick = () => command('END_LIVE');
 window.addEventListener('control-denied', () => showToast('Este dispositivo solo puede avanzar o retroceder.'));
 let serverOffset = 0;
 let bannerEnds = 0;
+let bannerDuration = 0;
 /** @param {import('../../src/projection/contracts').LiveState} state */
 function render(state) {
   const active = state.phase === 'active';
@@ -118,18 +120,37 @@ function tick() {
   const t = globalState?.expiresAt;
   const n = seconds(t);
   byId('liveTimer').querySelector('time').textContent = t ? Math.floor(n/60) + ':' + String(n%60).padStart(2,'0') : 'Sin límite';
-  byId('liveBanner').hidden = !bannerEnds || (bannerEnds !== Infinity && !seconds(bannerEnds));
-  hideBanner.hidden = byId('liveBanner').hidden;
+  const bannerEl = byId('liveBanner');
+  const remainingMs = bannerEnds === Infinity ? Infinity : Math.max(0, bannerEnds - Date.now() - serverOffset);
+  bannerEl.hidden = !bannerEnds || (bannerEnds !== Infinity && remainingMs <= 0);
+  hideBanner.hidden = bannerEl.hidden;
   extra.hidden = !mobile.matches && !globalState?.slides.length && !globalState?.canUndo && hideBanner.hidden;
-  if (!hideBanner.hidden) byId('liveBanner').querySelector('span').textContent = 'Banner OBS' + (bannerEnds === Infinity ? '' : ' · ' + seconds(bannerEnds) + ' s');
+  if (!hideBanner.hidden) {
+    const progress = bannerEnds === Infinity || bannerDuration <= 0 ? 1 : Math.max(0, Math.min(1, remainingMs / bannerDuration));
+    const secs = bannerEnds === Infinity ? '∞' : String(Math.ceil(remainingMs / 1000));
+    bannerEl.style.setProperty('--banner-progress', progress.toFixed(4));
+    bannerEl.classList.toggle('banner-ending', bannerEnds !== Infinity && remainingMs <= 5000);
+    const secEl = bannerEl.querySelector('.banner-ring-seconds');
+    if (secEl) secEl.textContent = secs;
+    bannerEl.querySelector('.banner-label').textContent = 'Banner OBS';
+    bannerEl.setAttribute('aria-label', bannerEnds === Infinity ? 'Banner OBS activo' : `Banner OBS: ${secs} segundos restantes`);
+  }
 }
 window.addEventListener('cabina-state', e => render(e.detail));
 if (globalState) render(globalState);
 window.addEventListener('overlay-active', e => {
-  bannerEnds = e.detail.durationMs > 0 ? Date.now() + serverOffset + e.detail.durationMs : Infinity;
+  bannerDuration = e.detail.durationMs > 0 ? e.detail.durationMs : 0;
+  bannerEnds = bannerDuration > 0 ? Date.now() + serverOffset + bannerDuration : Infinity;
+  const ring = byId('liveBanner').querySelector('.banner-ring-fill');
+  if (ring) {
+    ring.style.transition = 'none';
+    byId('liveBanner').style.setProperty('--banner-progress', '1');
+    void ring.getBoundingClientRect();
+    ring.style.transition = '';
+  }
   tick();
 });
-window.addEventListener('overlay-hidden', () => { bannerEnds = 0; tick(); });
+window.addEventListener('overlay-hidden', () => { bannerEnds = 0; bannerDuration = 0; tick(); });
 setInterval(tick, 500);
 
 async function check() {

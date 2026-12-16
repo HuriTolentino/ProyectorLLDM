@@ -1,5 +1,15 @@
 # Notas de cambios
 
+## Versión 1.6.1
+
+- **Proyección directa al tocar cuadros:** hacer clic en cualquier estrofa, portada o diapositiva de Himnario, Coro o Presentaciones la proyecta de inmediato a la TV sin paso previo de preparación.
+- **Botón Proyectar portada siempre visible:** accesible en un clic junto a **Proyectar letra** en Himnario y Coro.
+- **Reanudar restaura la letra en cabina:** al reanudar tras ocultar, el canto activo y sus tarjetas de letra reaparecen listos para navegar.
+- **Escape en una sola pulsación y amigable para trabajo en equipo:** quita la proyección de la TV al instante y limpia buscadores (incluida la búsqueda por texto bíblico y global) y selección únicamente en el equipo que pulsó `Esc`, sin borrar la preparación de otros operadores.
+- **Temporizador circular para gráficos de OBS:** anillo que se vacía suavemente con los segundos restantes en el centro.
+- **Cantos del Coro:** expansión automática de la estructura estrofa-coro-estrofa-coro.
+- **Inicio más robusto en Windows:** mejor resolución de rutas y verificación de `package-lock.json` en los lanzadores `.bat`.
+
 ## Versión 1.6.0
 
 - En tablet, la vista previa queda arriba en vertical y a la derecha en horizontal. El repertorio se desplaza por separado.

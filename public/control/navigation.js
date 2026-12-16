@@ -47,8 +47,8 @@ function clearSearchAndInputs({ includeAllCoreTabs = false } = {}) {
     if (resetChoirSearch({ uncollapse: true })) clearedAny = true;
   }
 
-  // Limpiar campos de Temas, Citas Bíblicas, búsqueda por texto y Transmisión
-  for (const id of ['themeInput', 'searchBook', 'chapter', 'verse', 'bibleTextSearchInput', 'customTextInput']) {
+  // Limpiar campos de Temas, Citas Bíblicas, búsqueda por texto, global y Transmisión
+  for (const id of ['themeInput', 'searchBook', 'chapter', 'verse', 'bibleTextSearchInput', 'customTextInput', 'choirCustomInput', 'droneCustomInput', 'globalQuery']) {
     const el = document.getElementById(id);
     if (el && el.value.length > 0) {
       el.value = '';
@@ -56,6 +56,10 @@ function clearSearchAndInputs({ includeAllCoreTabs = false } = {}) {
       clearedAny = true;
     }
   }
+  const globalResults = document.getElementById('globalResults');
+  if (globalResults) globalResults.replaceChildren();
+  const bibleSlidesSection = document.getElementById('bibleSlidesSection');
+  if (bibleSlidesSection) bibleSlidesSection.style.display = 'none';
   clearBibleTextSearch();
   if (suggestionsDiv) {
     suggestionsDiv.innerHTML = '';
@@ -178,11 +182,18 @@ window.addEventListener('keydown', event => {
   if (event.defaultPrevented || event.isComposing) return;
   const editorOpen = lyricsEditorModal && lyricsEditorModal.style.display !== 'none';
   if (event.key === 'Escape') {
-    if (document.querySelector(':popover-open')) return;
     event.preventDefault();
     if (event.repeat) return;
+    document.querySelectorAll(':popover-open').forEach(p => { try { p.hidePopover(); } catch {} });
     const desk = document.getElementById('deskDialog');
-    if (desk?.open) { desk.close(); return; }
+    if (desk?.open) {
+      const gq = document.getElementById('globalQuery');
+      if (gq) gq.value = '';
+      const gr = document.getElementById('globalResults');
+      if (gr) gr.replaceChildren();
+      desk.close();
+      return;
+    }
     const deletion = document.getElementById('songDeleteDialog');
     if (deletion?.open) { deletion.close(); return; }
     const settings = document.getElementById('settingsDialog');
@@ -191,17 +202,9 @@ window.addEventListener('keydown', event => {
     if (shortcutsModal?.style.display === 'flex') { closeShortcutsModal(); return; }
     const dialog = document.querySelector('dialog[open]');
     if (dialog) { dialog.close(); return; }
-    if (document.activeElement?.matches('input, textarea, select, [contenteditable="true"]')) {
-      const field = document.activeElement;
-      if (field.matches('#hymnSearchInput,#choirSearchInput,#presentationSearchInput,#bibleTextSearchInput')) {
-        clearEscapeFields(field.parentElement, true);
-      }
-      field.blur();
-      return;
-    }
-    if (globalState?.phase === 'active') {
-      try { sendWsAction('SET_IDLE'); } catch (error) { showToast(error.message); }
-    }
+    try { sendWsAction('END_LIVE'); } catch (error) { showToast(error.message); }
+    clearSearchAndInputs({ includeAllCoreTabs: true });
+    deselectCurrentSong({ notify: false, blurActive: true, syncServer: false });
     return;
   }
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's' && editorOpen) {

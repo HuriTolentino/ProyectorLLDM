@@ -11,6 +11,7 @@ import { updateInputPlaceholders } from './bible.js';
 const DRAFT_IDS = ['themeInput', 'searchBook', 'chapter', 'verse', 'bibleTextSearchInput', 'hymnSearchInput', 'choirSearchInput', 'presentationSearchInput'];
 const isLocalPc = ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname);
 let initialized = false;
+let previousPhase = null;
 const previous = new Map();
 const pending = new Map();
 
@@ -40,21 +41,31 @@ function applySelection(type, feature, selection) {
 
 export function synchronizeWorkspace(state) {
   updateSharedHistories(state.workspace?.histories);
+  const resumedToLive = previousPhase !== 'active' && state.phase === 'active';
+  previousPhase = state.phase;
 
   for (const [type, feature] of Object.entries(features)) {
-    const selection = state.workspace?.selections?.[type];
+    const isResumedType = resumedToLive && state.contentType === type && state.activeItem && Array.isArray(state.slides) && state.slides.length > 0;
+    const selection = isResumedType && !state.workspace?.selections?.[type]
+      ? { item: state.activeItem, slides: state.slides }
+      : state.workspace?.selections?.[type];
     if (selection === undefined) continue;
     const key = JSON.stringify(selection);
-    if (previous.get(type) === key) continue;
+    const localCurrent = getSelection(type);
+    const sameAsResumed = localCurrent && isResumedType && isSameItem(localCurrent, state.activeItem);
+    const needsResumeRestore = isResumedType && (!localCurrent || (sameAsResumed && !feature.grid.children.length));
+    if (previous.get(type) === key && !needsResumeRestore) {
+      if (sameAsResumed) feature.collapse?.(true);
+      continue;
+    }
     previous.set(type, key);
 
-    const localCurrent = getSelection(type);
     const isProjectedType = state.phase === 'active' && state.contentType === type && selection?.item && isSameItem(selection.item, state.activeItem);
     const isSameSelectedSong = localCurrent && selection?.item && isSameItem(localCurrent, selection.item);
     // Cada dispositivo mantiene su propia ventana/selección local de preparación,
-    // pero adopta la selección al iniciar en la PC, cuando se proyecta en vivo a TV,
+    // pero adopta la selección al iniciar en la PC, cuando se proyecta o reanuda en vivo a TV sin preparación abierta,
     // o cuando se edita la letra del mismo canto que ya tenía abierto.
-    if ((!initialized && isLocalPc) || (isProjectedType && !localCurrent) || isSameSelectedSong) {
+    if ((!initialized && isLocalPc) || (isProjectedType && !localCurrent) || isSameSelectedSong || needsResumeRestore) {
       applySelection(type, feature, selection);
     }
   }

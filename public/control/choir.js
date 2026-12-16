@@ -170,12 +170,6 @@ function renderChoirSlides(slides) {
     }
 
     card.addEventListener("click", async () => {
-      const preparation = prepareSlide(choirSlidesGrid, card, globalState, "choir", selectedChoirSong, idx);
-      if (preparation === 'hidden') return;
-      if (preparation) {
-        showToast(idx ? "Preparada la diapositiva " + (idx + 1) + ". Pulsa Proyectar letra." : "Portada preparada. Pulsa Proyectar portada.");
-        return;
-      }
       await request('/api/project/choir', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

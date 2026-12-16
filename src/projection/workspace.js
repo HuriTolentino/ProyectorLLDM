@@ -23,14 +23,18 @@ function createWorkspace({ app, state, catalogs, presentationService, broadcastS
     persistedValue = value;
   }
 
-  let lastActiveItem, lastActiveSlides, lastActiveType;
+  let lastActiveItem, lastActiveSlides, lastActiveType, lastPhase;
   function adoptProjection() {
+    const resumed = lastPhase !== 'active' && state.phase === 'active';
+    lastPhase = state.phase;
     if (state.phase === 'active' && state.activeItem && SONG_TYPES.includes(state.contentType)) {
       const catalog = state.contentType === 'hymn' ? catalogs.himnario : state.contentType === 'choir' ? catalogs.coro : null;
       if (catalog && !catalog.some(item => item.id === state.activeItem.id)) { persist(); return; }
       // Compare the live source, not the prepared selection: an editor may prepare
       // a new version while the old version deliberately remains on the TV.
-      if (lastActiveItem !== state.activeItem || lastActiveSlides !== state.slides || lastActiveType !== state.contentType) {
+      // Also re-adopt when resuming from idle or when no selection is currently open.
+      if (lastActiveItem !== state.activeItem || lastActiveSlides !== state.slides || lastActiveType !== state.contentType ||
+          (resumed && !state.workspace.selections[state.contentType])) {
         lastActiveItem = state.activeItem; lastActiveSlides = state.slides; lastActiveType = state.contentType;
         state.workspace.selections[state.contentType] = { item: state.activeItem, slides: state.slides };
       }

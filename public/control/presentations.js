@@ -216,13 +216,6 @@ function renderPresentationSlides(slides) {
       if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) card.click(); }
     };
     card.addEventListener("click", () => {
-      if (globalState?.phase !== 'active' || globalState.contentType !== 'presentation' || !isSameItem(selectedPresentation, globalState.activeItem)) {
-        presentationSlidesGrid.querySelector('[aria-pressed=true]')?.removeAttribute('aria-pressed');
-        card.setAttribute('aria-pressed', 'true');
-        btnProjectPresFirst.querySelector('span').textContent = 'Proyectar diapositiva ' + (idx + 1);
-        btnProjectPresFirst.focus({preventScroll:true});
-        return;
-      }
       projectPresentation(idx);
       showToast(`Diapositiva #${idx + 1}`);
     });
